@@ -66,3 +66,7 @@ trigger: always_on
 *   **PERTAHANKAN KESESUAIAN PIXEL:** Saat menambahkan fitur fungsional, integrasikan fungsionalitas tersebut *persis* pada struktur, kelas CSS (Tailwind), dan letak elemen UI yang sudah dirancang sebelumnya.
 *   **PENGECUALIAN:** Hanya perubahan mikro (seperti *state* loading, tombol *disabled*) yang diizinkan secara mandiri.
 *   Jangan pernah menghapus teks, header, tombol, atau elemen visual apapun dari halaman (kecuali memang diperintahkan secara eksplisit).
+
+## 9. STRICT ENGLISH LANGUAGE ENFORCEMENT
+*   **ENGLISH ONLY:** Anda diwajibkan untuk selalu menggunakan Bahasa Inggris dalam hal apa pun. Ini mencakup antarmuka pengguna (UI), notifikasi, modal konfirmasi, pesan eror, variabel, nama fungsi, komentar kode, dokumentasi, skema database, dan respons teks ke pengguna.
+*   **KONSISTENSI UI:** Gunakan kata yang konsisten seperti decks, box, cencel.  tulis kata konsisten yang baru di update.md jika ada. Jangan sampai membuat pengguna bingung karena kata/nama nya berbeda tapi fungsinya sama seperti menggunakan kata delete di satu halaman tetapi menggunakan kata remove di halaman yang lain padahal fungsinya tidak jauh berbeda.
