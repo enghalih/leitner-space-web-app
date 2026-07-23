@@ -60,3 +60,9 @@ trigger: always_on
 ## 7. FILE ACUAN UTAMA: , `updates.md`, & `designs/`
 *   **UI/UX Design Reference:** Panduan desain, skema warna, aset, dan tata letak disimpan di dalam folder `/designs`. Rujuk file di dalam folder ini untuk memastikan antarmuka yang dibangun sesuai keinginan pengguna.
 *   **MANDATORY LOGGING (`updates.md`):** Di akhir setiap respon atau modifikasi kode yang berhasil, Anda WAJIB memperbarui file `updates.md` di root direktori. Tuliskan tanggal, fitur yang baru ditambahkan/diubah, status database, dan langkah berikutnya. Ini digunakan sebagai memori eksternal Anda.
+
+## 8. STRICT DESIGN PRESERVATION
+*   **LARANGAN KERAS MENGUBAH DESAIN:** Anda dilarang keras mengubah layout, gaya, warna, posisi, padding, margin atau estetika desain komponen UI yang sudah ada tanpa izin eksplisit dari pengguna.
+*   **PERTAHANKAN KESESUAIAN PIXEL:** Saat menambahkan fitur fungsional, integrasikan fungsionalitas tersebut *persis* pada struktur, kelas CSS (Tailwind), dan letak elemen UI yang sudah dirancang sebelumnya.
+*   **PENGECUALIAN:** Hanya perubahan mikro (seperti *state* loading, tombol *disabled*) yang diizinkan secara mandiri.
+*   Jangan pernah menghapus teks, header, tombol, atau elemen visual apapun dari halaman (kecuali memang diperintahkan secara eksplisit).

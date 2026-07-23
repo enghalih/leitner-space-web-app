@@ -1,4 +1,4 @@
-﻿export type Json =
+export type Json =
   | string
   | number
   | boolean
@@ -11,31 +11,6 @@ export type Database = {
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
     PostgrestVersion: "14.5"
-  }
-  graphql_public: {
-    Tables: {
-      [_ in never]: never
-    }
-    Views: {
-      [_ in never]: never
-    }
-    Functions: {
-      graphql: {
-        Args: {
-          extensions?: Json
-          operationName?: string
-          query?: string
-          variables?: Json
-        }
-        Returns: Json
-      }
-    }
-    Enums: {
-      [_ in never]: never
-    }
-    CompositeTypes: {
-      [_ in never]: never
-    }
   }
   public: {
     Tables: {
@@ -82,25 +57,34 @@ export type Database = {
       }
       decks: {
         Row: {
-          cards_direction: string | null
+          cards_direction:
+            | Database["public"]["Enums"]["card_direction_enum"]
+            | null
           color: string | null
           created_at: string
+          deleted_at: string | null
           id: string
           name: string
           user_id: string
         }
         Insert: {
-          cards_direction?: string | null
+          cards_direction?:
+            | Database["public"]["Enums"]["card_direction_enum"]
+            | null
           color?: string | null
           created_at?: string
+          deleted_at?: string | null
           id?: string
           name: string
           user_id: string
         }
         Update: {
-          cards_direction?: string | null
+          cards_direction?:
+            | Database["public"]["Enums"]["card_direction_enum"]
+            | null
           color?: string | null
           created_at?: string
+          deleted_at?: string | null
           id?: string
           name?: string
           user_id?: string
@@ -174,7 +158,7 @@ export type Database = {
       [_ in never]: never
     }
     Enums: {
-      [_ in never]: never
+      card_direction_enum: "f2b" | "b2f" | "acak"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -300,10 +284,9 @@ export type CompositeTypes<
     : never
 
 export const Constants = {
-  graphql_public: {
-    Enums: {},
-  },
   public: {
-    Enums: {},
+    Enums: {
+      card_direction_enum: ["f2b", "b2f", "acak"],
+    },
   },
 } as const

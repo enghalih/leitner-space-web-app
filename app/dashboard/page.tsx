@@ -1,17 +1,25 @@
-"use client";
-
-import { Plus, Flame } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Flame, Plus } from "lucide-react";
 import { DeckCard } from "@/components/shared/deck-card";
+import { createClient } from "@/lib/supabase/server";
+import { redirect } from "next/navigation";
+import { CreateDeckModal } from "@/components/decks/create-deck-modal";
+import { Button } from "@/components/ui/button";
 
-// Dummy data for initial UI building
-const DUMMY_DECKS = [
-  { id: "1", name: "English Vocabulary", totalCards: 100, studyCount: 100, color: "#5570F1" },
-  { id: "2", name: "English Vocabulary", totalCards: 100, studyCount: 100, color: "#5570F1" },
-  { id: "3", name: "English Vocabulary", totalCards: 100, studyCount: 100, color: "#5570F1" },
-];
+export default async function DashboardPage() {
+  const supabase = await createClient();
+  const { data: userData, error: userError } = await supabase.auth.getUser();
 
-export default function DashboardPage() {
+  if (userError || !userData?.user) {
+    redirect("/auth/login");
+  }
+
+  const { data: decks } = await supabase
+    .from("decks")
+    .select("*")
+    .eq("user_id", userData.user.id)
+    .is("deleted_at", null)
+    .order("created_at", { ascending: false });
+
   return (
     <div className="relative min-h-screen bg-secondary/30 pb-24">
       {/* Top Header */}
@@ -24,39 +32,52 @@ export default function DashboardPage() {
             <Flame className="w-4 h-4 fill-current" />
             <span className="text-sm font-bold">5</span>
           </div>
-          <Button variant="outline" size="icon" className="rounded-full w-8 h-8">
-            <Plus className="w-4 h-4" />
-          </Button>
+          <CreateDeckModal>
+            <Button variant="outline" size="icon" className="rounded-full w-8 h-8">
+              <Plus className="w-4 h-4" />
+            </Button>
+          </CreateDeckModal>
         </div>
       </header>
 
       {/* Main Content List */}
       <div className="p-4 space-y-4 max-w-3xl mx-auto">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {DUMMY_DECKS.map((deck) => (
-            <DeckCard
-              key={deck.id}
-              id={deck.id}
-              name={deck.name}
-              totalCards={deck.totalCards}
-              studyCount={deck.studyCount}
-              color={deck.color}
-            />
-          ))}
-        </div>
+        {!decks || decks.length === 0 ? (
+          <div className="flex flex-col items-center justify-center p-12 text-center border rounded-xl border-dashed bg-card mt-8">
+            <h3 className="text-lg font-medium">No decks yet</h3>
+            <p className="text-sm text-muted-foreground mt-2 mb-6">
+              Create your first deck to start learning!
+            </p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {decks.map((deck) => (
+              <DeckCard
+                key={deck.id}
+                id={deck.id}
+                name={deck.name}
+                totalCards={0} // To be implemented with related table
+                studyCount={0}
+                color={deck.color || "#5570F1"}
+              />
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Floating Study All Button */}
-      <div className="fixed bottom-20 left-0 w-full px-4 z-40 pointer-events-none">
-        <div className="max-w-3xl mx-auto flex justify-center">
-          <Button 
-            className="w-full max-w-md rounded-full h-12 shadow-lg pointer-events-auto text-base font-semibold"
-            size="lg"
-          >
-            Study All (300)
-          </Button>
+      {decks && decks.length > 0 && (
+        <div className="fixed bottom-20 left-0 w-full px-4 z-40 pointer-events-none">
+          <div className="max-w-3xl mx-auto flex justify-center">
+            <Button 
+              className="w-full max-w-md rounded-full h-12 shadow-lg pointer-events-auto text-base font-semibold"
+              size="lg"
+            >
+              Study All
+            </Button>
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }
