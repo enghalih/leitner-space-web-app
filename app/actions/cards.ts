@@ -45,7 +45,6 @@ export async function updateCard(cardId: string, deckId: string, frontContent: s
     .update({
       front_content: frontContent,
       back_content: backContent,
-      updated_at: new Date().toISOString(),
     })
     .eq("id", cardId)
     .eq("user_id", userData.user.id)
@@ -69,9 +68,12 @@ export async function deleteCards(cardIds: string[], deckId: string) {
     return { error: "Not authenticated" };
   }
 
+  // Soft delete cards
   const { error } = await supabase
     .from("cards")
-    .delete()
+    .update({
+      deleted_at: new Date().toISOString(),
+    })
     .in("id", cardIds)
     .eq("user_id", userData.user.id);
 

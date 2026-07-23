@@ -10,6 +10,7 @@ import { FlashcardItem } from "@/components/shared/flashcard-item";
 import { CardBottomSheet } from "./card-bottom-sheet";
 import { Database } from "@/lib/database.types";
 import { createCard, updateCard, deleteCards } from "@/app/actions/cards";
+import { generateMockCards } from "@/app/actions/mock";
 
 type Deck = Database["public"]["Tables"]["decks"]["Row"];
 type Card = Database["public"]["Tables"]["cards"]["Row"];
@@ -103,15 +104,20 @@ export function DeckPageInteractive({ deck, initialCards }: DeckPageInteractiveP
     }
   };
 
+  const handleGenerateMock = async () => {
+    const res = await generateMockCards(deck.id);
+    if (!res.error) {
+      window.location.reload(); // Quick refresh to load new cards
+    } else {
+      alert("Failed to generate mock data");
+    }
+  };
+
   const rightActions = (
     <div className="flex items-center space-x-1">
-      <Button variant="ghost" size="icon" className="w-9 h-9 rounded-full">
-        <Upload className="w-5 h-5" />
-        <span className="sr-only">Upload</span>
-      </Button>
-      <Button variant="ghost" size="icon" className="w-9 h-9 rounded-full">
+      <Button variant="ghost" size="icon" className="w-9 h-9 rounded-full" onClick={handleGenerateMock} title="Generate Mock Data">
         <Download className="w-5 h-5" />
-        <span className="sr-only">Download</span>
+        <span className="sr-only">Mock</span>
       </Button>
       <Button variant="ghost" size="icon" className="w-9 h-9 rounded-full" onClick={handleOpenCreate}>
         <Plus className="w-5 h-5" />

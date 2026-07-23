@@ -28,6 +28,7 @@ export default async function DeckPage({ params }: { params: Promise<{ id: strin
     .from("cards")
     .select("*")
     .eq("deck_id", deck.id)
+    .is("deleted_at", null)
     .order("created_at", { ascending: false });
 
   if (cardsError) {

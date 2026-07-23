@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 import { CreateDeckModal } from "@/components/decks/create-deck-modal";
 import { Button } from "@/components/ui/button";
+import Link from "next/link";
 
 export default async function DashboardPage() {
   const supabase = await createClient();
@@ -13,12 +14,52 @@ export default async function DashboardPage() {
     redirect("/auth/login");
   }
 
+  // Fetch Decks
   const { data: decks } = await supabase
     .from("decks")
     .select("*")
     .eq("user_id", userData.user.id)
     .is("deleted_at", null)
     .order("created_at", { ascending: false });
+
+  // Fetch Cards to calculate stats
+  const { data: cards } = await supabase
+    .from("cards")
+    .select("deck_id, next_review_date, last_reviewed_at")
+    .eq("user_id", userData.user.id)
+    .is("deleted_at", null);
+
+  // Group cards by deck
+  const deckStats: Record<string, { leftToday: number, totalToday: number }> = {};
+  
+  if (decks) {
+    decks.forEach(d => {
+      deckStats[d.id] = { leftToday: 0, totalToday: 0 };
+    });
+  }
+
+  if (cards) {
+    const now = new Date();
+    const startOfDay = new Date();
+    startOfDay.setHours(0, 0, 0, 0);
+
+    cards.forEach(card => {
+      if (!deckStats[card.deck_id]) return;
+
+      const reviewDate = new Date(card.next_review_date);
+      const isDue = reviewDate <= now;
+      
+      const lastReviewedDate = card.last_reviewed_at ? new Date(card.last_reviewed_at) : null;
+      const studiedToday = lastReviewedDate && lastReviewedDate >= startOfDay && reviewDate > now;
+
+      if (isDue) {
+        deckStats[card.deck_id].leftToday += 1;
+        deckStats[card.deck_id].totalToday += 1;
+      } else if (studiedToday) {
+        deckStats[card.deck_id].totalToday += 1;
+      }
+    });
+  }
 
   return (
     <div className="relative min-h-screen bg-secondary/30 pb-24">
@@ -56,8 +97,8 @@ export default async function DashboardPage() {
                 key={deck.id}
                 id={deck.id}
                 name={deck.name}
-                totalCards={0} // To be implemented with related table
-                studyCount={0}
+                totalCards={deckStats[deck.id]?.totalToday || 0}
+                studyCount={deckStats[deck.id]?.leftToday || 0}
                 color={deck.color || "#5570F1"}
               />
             ))}
@@ -70,10 +111,13 @@ export default async function DashboardPage() {
         <div className="fixed bottom-20 left-0 w-full px-4 z-40 pointer-events-none">
           <div className="max-w-3xl mx-auto flex justify-center">
             <Button 
+              asChild
               className="w-full max-w-md rounded-full h-12 shadow-lg pointer-events-auto text-base font-semibold"
               size="lg"
             >
-              Study All
+              <Link href="/dashboard/study">
+                Study All
+              </Link>
             </Button>
           </div>
         </div>
