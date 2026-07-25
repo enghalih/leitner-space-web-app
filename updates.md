@@ -1,3 +1,36 @@
+## 2026-07-25 (Trash & Reports)
+**Fitur & Penyempurnaan UI yang Ditambahkan:**
+- **Reports Page (`/reports`):** 
+  - Mengubah halaman laporan menjadi Server Component untuk mengambil data asli dari database.
+  - Menghapus komponen `Streak` dan `Accuracy` (karena log riwayat belum diimplementasikan).
+  - Mengambil data asli untuk `Total Studied`, `Leitner Box Distribution`, dan `Deck Mastery` berdasarkan data di tabel `cards` dan `decks`.
+- **Trash Feature (`/settings/trash`):**
+  - Membuat halaman Trash dengan UI interaktif berupa dropdown per deck dan checkbox.
+  - Menambahkan kapabilitas *Restore* dan *Delete Permanently* untuk deck dan card.
+  - Menyelaraskan logika *soft delete* agar menghapus/mengembalikan deck juga berdampak pada card di dalamnya.
+  - Menambahkan *auto-cleanup* di backend (saat halaman diakses) untuk menghapus data permanen apabila telah melebihi masa retensi 30 hari sejak `deleted_at`.
+
+**Status Database:**
+- Memanfaatkan kolom `deleted_at` secara penuh pada `decks` dan `cards`.
+
+**Langkah Berikutnya:**
+- Menyesuaikan halaman-halaman lain jika ada kendala data atau menyiapkan fitur tambahan.
+
+---
+
+## 2026-07-25
+**Features & Branch Operations:**
+- Saved all active uncommitted work into a new branch: `saved-wip-changes`.
+- Reset working tree and switched back to commit `098c18ff6f2690f4b083de52995ff96e1f7bf410` on `master` branch.
+
+**Database Status:**
+- Existing Supabase schema intact.
+
+**Next Steps:**
+- Await further instructions from user.
+
+---
+
 ## 2026-07-23 (Lanjutan)
 **Fitur & Penyempurnaan UI yang Ditambahkan:**
 - **Pembuatan Deck:** Menambahkan `CreateDeckModal` di halaman Dashboard (`/dashboard`) yang akan muncul ketika pengguna menekan tombol "Tambah Deck".

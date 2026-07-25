@@ -52,13 +52,28 @@ export async function updateDeck(id: string, formData: FormData) {
 export async function deleteDeck(id: string) {
   const supabase = await createClient();
 
-  // Soft delete by setting deleted_at
-  const { error } = await supabase
+  const now = new Date().toISOString();
+
+  // Soft delete by setting deleted_at for the deck
+  const { error: deckError } = await supabase
     .from("decks")
-    .update({ deleted_at: new Date().toISOString() })
+    .update({ deleted_at: now })
     .eq("id", id);
 
-  if (error) return { error: error.message };
+  if (deckError) return { error: deckError.message };
+
+  // Soft delete all child cards as well
+  const { error: cardsError } = await supabase
+    .from("cards")
+    .update({ deleted_at: now })
+    .eq("deck_id", id)
+    // only update those that aren't already deleted to avoid overwriting their deleted_at date
+    .is("deleted_at", null);
+
+  if (cardsError) {
+    console.error("Failed to delete child cards:", cardsError);
+    // Continuing because the deck was successfully deleted
+  }
 
   revalidatePath("/dashboard");
   return { success: true };

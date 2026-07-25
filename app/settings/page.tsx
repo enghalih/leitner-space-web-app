@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 
 import { useState, useEffect } from "react";
 import { useTheme } from "next-themes";
@@ -139,13 +140,15 @@ export default function SettingsPage() {
         </div> */}
 
         {/* Trash */}
-        <div className="bg-card rounded-xl shadow-sm border border-border p-4 flex items-center justify-between cursor-pointer hover:bg-muted/50 transition-colors">
-          <div className="flex items-center space-x-3">
-            <Trash2 className="w-5 h-5 text-muted-foreground" />
-            <span className="font-semibold text-sm">Trash</span>
+        <Link href="/settings/trash">
+          <div className="bg-card rounded-xl shadow-sm border border-border p-4 flex items-center justify-between cursor-pointer hover:bg-muted/50 transition-colors">
+            <div className="flex items-center space-x-3">
+              <Trash2 className="w-5 h-5 text-muted-foreground" />
+              <span className="font-semibold text-sm">Trash</span>
+            </div>
+            <ChevronRight className="w-5 h-5 text-muted-foreground" />
           </div>
-          <ChevronRight className="w-5 h-5 text-muted-foreground" />
-        </div>
+        </Link>
 
         {/* Additional Days (Leitner Intervals) */}
         <div 
