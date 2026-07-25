@@ -1,9 +1,10 @@
 import { createClient } from "@/lib/supabase/server";
 import { notFound, redirect } from "next/navigation";
 import { DeckPageInteractive } from "@/components/cards/deck-page-interactive";
+import { Suspense } from "react";
 import { connection } from "next/server";
 
-export default async function DeckPage({ params }: { params: Promise<{ id: string }> }) {
+async function DeckContent({ params }: { params: Promise<{ id: string }> }) {
   await connection();
   const { id } = await params;
   
@@ -38,4 +39,12 @@ export default async function DeckPage({ params }: { params: Promise<{ id: strin
   }
 
   return <DeckPageInteractive deck={deck} initialCards={cards || []} />;
+}
+
+export default function DeckPage({ params }: { params: Promise<{ id: string }> }) {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-background" />}>
+      <DeckContent params={params} />
+    </Suspense>
+  );
 }

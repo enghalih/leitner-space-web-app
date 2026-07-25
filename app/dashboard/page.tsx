@@ -5,8 +5,11 @@ import { redirect } from "next/navigation";
 import { CreateDeckModal } from "@/components/decks/create-deck-modal";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
+import { Suspense } from "react";
+import { connection } from "next/server";
 
-export default async function DashboardPage() {
+async function DashboardContent() {
+  await connection();
   const supabase = await createClient();
   const { data: userData, error: userError } = await supabase.auth.getUser();
 
@@ -123,5 +126,13 @@ export default async function DashboardPage() {
         </div>
       )}
     </div>
+  );
+}
+
+export default function DashboardPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-secondary/30" />}>
+      <DashboardContent />
+    </Suspense>
   );
 }

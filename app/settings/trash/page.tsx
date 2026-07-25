@@ -1,8 +1,11 @@
 import { getTrashData } from "@/app/actions/trash";
 import TrashClient from "./trash-client";
 import { TopHeader } from "@/components/shared/top-header";
+import { Suspense } from "react";
+import { connection } from "next/server";
 
-export default async function TrashPage() {
+async function TrashContent() {
+  await connection();
   const { decks, cards, error } = await getTrashData();
 
   return (
@@ -19,5 +22,13 @@ export default async function TrashPage() {
         )}
       </main>
     </div>
+  );
+}
+
+export default function TrashPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-secondary/30" />}>
+      <TrashContent />
+    </Suspense>
   );
 }

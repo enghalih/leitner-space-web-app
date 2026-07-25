@@ -2,8 +2,11 @@ import { getDueCards } from "@/app/actions/study";
 import { StudyInteractive } from "@/components/study/study-interactive";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { Suspense } from "react";
+import { connection } from "next/server";
 
-export default async function DeckStudyPage({ params }: { params: Promise<{ id: string }> }) {
+async function DeckStudyContent({ params }: { params: Promise<{ id: string }> }) {
+  await connection();
   const { id } = await params;
   
   // Fetch deck name
@@ -22,5 +25,13 @@ export default async function DeckStudyPage({ params }: { params: Promise<{ id: 
       deckName={deck?.name || "Study Deck"} 
       cards={cards} 
     />
+  );
+}
+
+export default function DeckStudyPage({ params }: { params: Promise<{ id: string }> }) {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-background" />}>
+      <DeckStudyContent params={params} />
+    </Suspense>
   );
 }

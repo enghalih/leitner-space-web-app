@@ -1,9 +1,10 @@
 import { createClient } from "@/lib/supabase/server";
 import { notFound, redirect } from "next/navigation";
 import { DeckSettingsClient } from "@/components/decks/deck-settings-client";
+import { Suspense } from "react";
 import { connection } from "next/server";
 
-export default async function BoxSettingsPage({ params }: { params: Promise<{ id: string }> }) {
+async function BoxSettingsContent({ params }: { params: Promise<{ id: string }> }) {
   await connection();
   const { id } = await params;
   
@@ -25,4 +26,12 @@ export default async function BoxSettingsPage({ params }: { params: Promise<{ id
   }
 
   return <DeckSettingsClient deck={deck} />;
+}
+
+export default function BoxSettingsPage({ params }: { params: Promise<{ id: string }> }) {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-background" />}>
+      <BoxSettingsContent params={params} />
+    </Suspense>
+  );
 }

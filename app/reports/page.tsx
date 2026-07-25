@@ -3,8 +3,11 @@ import { TopHeader } from "@/components/shared/top-header";
 import { BottomNav } from "@/components/shared/bottom-nav";
 import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
+import { Suspense } from "react";
+import { connection } from "next/server";
 
-export default async function ReportsPage() {
+async function ReportsContent() {
+  await connection();
   const supabase = await createClient();
   const { data: userData } = await supabase.auth.getUser();
 
@@ -143,5 +146,13 @@ export default async function ReportsPage() {
 
       <BottomNav />
     </div>
+  );
+}
+
+export default function ReportsPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-secondary/30" />}>
+      <ReportsContent />
+    </Suspense>
   );
 }
