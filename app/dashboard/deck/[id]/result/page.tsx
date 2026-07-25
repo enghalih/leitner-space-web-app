@@ -1,13 +1,13 @@
-"use client";
-
-import { use } from "react";
+import { Suspense } from "react";
+import { connection } from "next/server";
 import { Check, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { TopHeader } from "@/components/shared/top-header";
 import Link from "next/link";
 
-export default function ResultPage({ params }: { params: Promise<{ id: string }> }) {
-  const resolvedParams = use(params);
+async function ResultContent({ params }: { params: Promise<{ id: string }> }) {
+  await connection();
+  const { id } = await params;
 
   return (
     <div className="min-h-screen bg-secondary/30 flex flex-col">
@@ -57,5 +57,13 @@ export default function ResultPage({ params }: { params: Promise<{ id: string }>
         </Button>
       </div>
     </div>
+  );
+}
+
+export default function ResultPage({ params }: { params: Promise<{ id: string }> }) {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-secondary/30" />}>
+      <ResultContent params={params} />
+    </Suspense>
   );
 }

@@ -178,12 +178,13 @@ export default function TrashClient({
           <div key={group.id} className="bg-card border border-border rounded-xl overflow-hidden shadow-sm">
             <div className="flex items-center p-3 gap-3 hover:bg-muted/50 transition-colors">
               <Checkbox 
-                checked={isDeckChecked(group.id, group.isDeckDeleted)}
+                checked={
+                  isDeckIndeterminate(group.id, group.isDeckDeleted)
+                    ? "indeterminate"
+                    : isDeckChecked(group.id, group.isDeckDeleted)
+                }
                 onCheckedChange={(checked) => handleDeckSelect(group.id, checked === true, group.isDeckDeleted)}
                 className="data-[state=indeterminate]:bg-primary data-[state=indeterminate]:text-primary-foreground"
-                ref={ref => {
-                  if (ref) ref.indeterminate = isDeckIndeterminate(group.id, group.isDeckDeleted);
-                }}
               />
               <button 
                 onClick={() => toggleExpand(group.id)} 

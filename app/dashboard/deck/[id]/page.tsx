@@ -1,8 +1,10 @@
 import { createClient } from "@/lib/supabase/server";
 import { notFound, redirect } from "next/navigation";
 import { DeckPageInteractive } from "@/components/cards/deck-page-interactive";
+import { connection } from "next/server";
 
 export default async function DeckPage({ params }: { params: Promise<{ id: string }> }) {
+  await connection();
   const { id } = await params;
   
   const supabase = await createClient();

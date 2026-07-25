@@ -1,8 +1,10 @@
 import { createClient } from "@/lib/supabase/server";
 import { notFound, redirect } from "next/navigation";
 import { DeckSettingsClient } from "@/components/decks/deck-settings-client";
+import { connection } from "next/server";
 
 export default async function BoxSettingsPage({ params }: { params: Promise<{ id: string }> }) {
+  await connection();
   const { id } = await params;
   
   const supabase = await createClient();

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Home, BarChart2, Settings } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Suspense } from "react";
 
 const navItems = [
   { name: "Home", href: "/dashboard", icon: Home },
@@ -11,7 +12,7 @@ const navItems = [
   { name: "Settings", href: "/settings", icon: Settings },
 ];
 
-export function BottomNav() {
+function BottomNavContent() {
   const pathname = usePathname();
 
   // Only render on top-level surface pages
@@ -43,5 +44,13 @@ export function BottomNav() {
         })}
       </div>
     </nav>
+  );
+}
+
+export function BottomNav() {
+  return (
+    <Suspense fallback={null}>
+      <BottomNavContent />
+    </Suspense>
   );
 }
