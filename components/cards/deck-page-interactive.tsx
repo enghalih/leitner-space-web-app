@@ -9,6 +9,7 @@ import { TopHeader } from "@/components/shared/top-header";
 import { FlashcardItem } from "@/components/shared/flashcard-item";
 import { CardBottomSheet } from "./card-bottom-sheet";
 import { ResponsiveModal } from "@/components/shared/responsive-modal";
+import { BottomNav } from "@/components/shared/bottom-nav";
 import { Database } from "@/lib/database.types";
 import { createCard, updateCard, deleteCards } from "@/app/actions/cards";
 import { generateMockCards } from "@/app/actions/mock";
@@ -133,27 +134,12 @@ export function DeckPageInteractive({
   };
 
   return (
-    <div className="min-h-screen bg-background px-4 py-6 pb-28 max-w-md mx-auto">
+    <div className="min-h-screen bg-background px-4 py-6 pb-28 max-w-md md:max-w-4xl lg:max-w-6xl md:ml-64 mx-auto">
       {/* Top Header */}
       <TopHeader title={deck.name} backHref="/dashboard" />
 
       {/* Stats Badge & Action Buttons Row */}
       <div className="flex items-center justify-between gap-2 mb-6">
-        {/* Progress & Card Count Badge (Commented out per request) */}
-        {/* 
-        <div className="bg-card rounded-full p-1 pr-4 border border-border/40 flex items-center gap-2">
-          <div className="w-9 h-9 rounded-full border-2 border-primary text-primary font-bold text-xs flex items-center justify-center flex-shrink-0">
-            {progressPercent}%
-          </div>
-          <div className="flex items-center gap-1 font-bold text-sm text-foreground">
-            <Layers className="w-4 h-4 text-foreground" />
-            <span>
-              {reviewedCardsCount}/{totalCardsCount}
-            </span>
-          </div>
-        </div>
-        */}
-
         {/* Circular Action Buttons */}
         <div className="flex items-center gap-2 ml-auto">
           <Button
@@ -233,13 +219,13 @@ export function DeckPageInteractive({
         </div>
 
         {/* Cards List */}
-        <div className="space-y-2">
-          {filteredCards.length === 0 ? (
-            <div className="py-12 text-center text-muted-foreground text-sm border rounded-lg border-dashed border-border bg-card">
-              No cards found.
-            </div>
-          ) : (
-            filteredCards.map((card) => (
+        {filteredCards.length === 0 ? (
+          <div className="py-12 text-center text-muted-foreground text-sm border rounded-lg border-dashed border-border bg-card">
+            No cards found.
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            {filteredCards.map((card) => (
               <FlashcardItem
                 key={card.id}
                 id={card.id}
@@ -249,15 +235,15 @@ export function DeckPageInteractive({
                 onSelect={(checked) => toggleSelect(card.id, checked)}
                 onClick={() => handleOpenEdit(card)}
               />
-            ))
-          )}
-        </div>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Floating Delete Action Button */}
       {selectedCount > 0 && (
-        <div className="fixed bottom-6 left-0 right-0 px-4 z-40">
-          <div className="max-w-md mx-auto">
+        <div className="fixed bottom-6 left-0 right-0 md:left-64 px-4 z-40 pointer-events-none">
+          <div className="max-w-md mx-auto pointer-events-auto">
             <Button
               variant="destructive"
               className="w-full h-12 rounded-full text-base font-bold flex items-center justify-center gap-2 bg-destructive text-destructive-foreground hover:bg-destructive/90"
@@ -306,6 +292,8 @@ export function DeckPageInteractive({
         initialBack={editingCard?.back_content}
         onSave={handleSaveCard}
       />
+
+      <BottomNav />
     </div>
   );
 }

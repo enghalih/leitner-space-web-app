@@ -59,11 +59,14 @@ async function DashboardContent() {
   }
 
   return (
-    <div className="min-h-screen bg-background px-4 py-6 pb-32 max-w-md mx-auto flex flex-col justify-between">
+    <div className="min-h-screen bg-background px-4 py-6 pb-32 max-w-md md:max-w-4xl lg:max-w-6xl md:ml-64 mx-auto flex flex-col justify-between">
       <div>
         {/* Header */}
         <header className="flex items-center justify-between mb-6">
-          <h1 className="text-xl font-bold text-foreground">Leitner Space</h1>
+          <h1 className="text-xl font-bold text-foreground">
+            <span className="md:hidden">Leitner Space</span>
+            <span className="hidden md:inline">Decks</span>
+          </h1>
           <div className="flex items-center gap-4">
             <div className="flex items-center gap-1 font-bold text-orange-500">
               <Flame className="w-4 h-4 fill-orange-500 text-orange-500" />
@@ -92,7 +95,7 @@ async function DashboardContent() {
             </p>
           </div>
         ) : (
-          <div className="space-y-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {decks.map((deck) => (
               <DeckCard
                 key={deck.id}
@@ -107,8 +110,8 @@ async function DashboardContent() {
 
       {/* Sticky Bottom Study All Button */}
       {decks && decks.length > 0 && (
-        <div className="fixed bottom-20 left-0 right-0 px-4 z-30 pointer-events-none">
-          <div className="max-w-sm mx-auto">
+        <div className="fixed bottom-20 md:bottom-8 left-0 right-0 md:left-64 px-4 z-30 pointer-events-none">
+          <div className="max-w-sm mx-auto pointer-events-auto">
             <Button asChild variant={"default"} size={"lg"} className="w-full">
               <Link href="/dashboard/study">
                 Study All ({totalDueAllDecks})

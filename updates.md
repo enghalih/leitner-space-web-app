@@ -1,18 +1,18 @@
-## 2026-07-28 (Unified ResponsiveModal & Dialog/Drawer Standardization)
+## 2026-07-28 (2-Column Desktop Layouts for Study, Trash & Result Pages)
 **Fitur & Penyempurnaan UI yang Ditambahkan:**
-- **Komponen Reusable `ResponsiveModal` (`components/shared/responsive-modal.tsx`):**
-  - Membuat satu komponen dasar terpadu yang merender `Dialog` pada tampilan Desktop (`min-width: 768px`) dan `Drawer` (Bottom Sheet) pada tampilan Mobile.
-  - Memastikan warna latar belakang modal selalu menggunakan `bg-popover` di semua komponen Dialog dan Drawer.
-  - Menyelaraskan batas tinggi maksimal (`max-h-[85vh]`) dan kontainer dengan `overflow-y-auto` agar modal yang kontennya melebihi layar dapat di-scroll dengan rapi.
-- **Penerapan di Seluruh Modal Aplikasi:**
-  - `CreateDeckModal` (`components/decks/create-deck-modal.tsx`)
-  - `RenameDeckModal` (`components/decks/rename-deck-modal.tsx`)
-  - `DeleteDeckModal` (`components/decks/delete-deck-modal.tsx`)
-  - `CardBottomSheet` (`components/cards/card-bottom-sheet.tsx`)
-  - Modal Konfirmasi Hapus Kartu (`components/cards/deck-page-interactive.tsx`)
-  - Modal Pilih Warna (`components/decks/deck-settings-interactive.tsx`)
-  - Modal Trash Confirmation & Detail (`app/settings/trash/trash-client.tsx`)
-  - Modal Study Intervals (`app/settings/page.tsx`)
+- **Mode Study Responsif 2-Kolom (`components/study/study-interactive.tsx`):**
+  - Pada layar besar/desktop (`md:`), halaman study diubah menjadi tata letak 2 kolom:
+    - **Kolom 1 (Kiri, lebih lebar)**: Menampilkan 3D Flashcard berukuran besar (`h-[460px]`).
+    - **Kolom 2 (Kanan)**: Menampilkan panel kontrol study berisi indikator progres, bar rasio, timer (`MM.SS`), level Box, serta tombol **Answer** / **Correct** & **Wrong**.
+  - Pada layar seluler (`< md`), tetap menggunakan susunan vertikal 1 kolom yang ringkas.
+- **Halaman Trash Responsif 2-Kolom (`app/settings/trash/trash-client.tsx`):**
+  - Pada layar besar/desktop (`md:`), daftar trash dibagi menjadi 2 kolom:
+    - **Kolom 1 (Kiri)**: Daftar kelompok deck dan kartu terhapus.
+    - **Kolom 2 (Kanan)**: Panel aksi tetap (Action Panel Card) berisi ringkasan jumlah item terpilih dan tombol **Restore Selected** & **Delete Permanently**.
+  - Pada layar seluler (`< md`), menggunakan daftar vertikal dan bar aksi melayang di bagian bawah.
+- **Halaman Deck Settings Responsif (`components/decks/deck-settings-client.tsx`):**
+  - Mengubah tata letak kartu pengaturan deck menggunakan grid 2 kolom (`grid grid-cols-1 md:grid-cols-2 gap-4`) persis seperti halaman Settings (`/settings`).
+  - Menyesuaikan offset desktop (`md:ml-64 max-w-5xl`), mengganti modal warna ke `ResponsiveModal`, dan mengintegrasikan navigasi `BottomNav`.
 
 **Status Database:**
 - Tidak ada perubahan pada schema database.

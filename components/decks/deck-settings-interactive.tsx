@@ -14,6 +14,7 @@ import { ResponsiveModal } from "@/components/shared/responsive-modal";
 import { updateDeck } from "@/app/actions/decks";
 import { RenameDeckModal } from "./rename-deck-modal";
 import { DeleteDeckModal } from "./delete-deck-modal";
+import { BottomNav } from "@/components/shared/bottom-nav";
 import { Database } from "@/lib/database.types";
 
 type Deck = Database["public"]["Tables"]["decks"]["Row"];
@@ -50,10 +51,10 @@ export function DeckSettingsInteractive({ deck }: DeckSettingsInteractiveProps) 
   };
 
   return (
-    <div className="min-h-screen bg-secondary/30 pb-20">
+    <div className="min-h-screen bg-secondary/30 px-4 py-6 pb-20 max-w-md md:max-w-3xl lg:max-w-5xl md:ml-64 mx-auto">
       <TopHeader title="Deck Settings" backHref={`/dashboard`} />
 
-      <main className="p-4 max-w-3xl mx-auto space-y-3">
+      <main className="space-y-3">
         {/* Cards Direction */}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
@@ -155,6 +156,8 @@ export function DeckSettingsInteractive({ deck }: DeckSettingsInteractiveProps) 
         open={isDeleteOpen} 
         onOpenChange={setIsDeleteOpen} 
       />
+
+      <BottomNav />
     </div>
   );
 }

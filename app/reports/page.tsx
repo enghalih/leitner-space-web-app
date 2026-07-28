@@ -72,23 +72,11 @@ async function ReportsContent() {
   });
 
   return (
-    <div className="min-h-screen bg-background px-4 py-6 pb-28 max-w-md mx-auto flex flex-col justify-between">
+    <div className="min-h-screen bg-background px-4 py-6 pb-28 max-w-md md:max-w-4xl lg:max-w-6xl md:ml-64 mx-auto flex flex-col justify-between">
       <div>
         <TopHeader title="Reports" backHref="/dashboard" />
 
         <main className="space-y-4">
-          {/* Streak Card */}
-          {/* <Card className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <Flame className="w-5 h-5 text-foreground" />
-              <span className="font-semibold text-base text-foreground">Streak</span>
-            </div>
-            <div className="flex items-baseline">
-              <span className="font-bold text-lg text-foreground">10</span>
-              <span className="text-sm font-normal text-muted-foreground ml-1">days</span>
-            </div>
-          </Card> */}
-
           {/* Total Studied Card */}
           <Card className="flex items-center justify-between">
             <div className="flex items-center gap-3">
@@ -107,15 +95,6 @@ async function ReportsContent() {
             </div>
           </Card>
 
-          {/* Accuracy Card
-          <Card className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <Target className="w-5 h-5 text-foreground" />
-              <span className="font-semibold text-base text-foreground">Accuracy</span>
-            </div>
-            <span className="font-bold text-lg text-foreground">50%</span>
-          </Card> */}
-
           {/* Leitner Level Distribution Chart Card */}
           <Card className="p-4 space-y-4">
             <h2 className="text-lg font-bold text-foreground">
@@ -132,7 +111,7 @@ async function ReportsContent() {
                     key={level.box}
                     className="flex items-center text-xs font-medium"
                   >
-                    <span className="text-muted-foreground text-end font-semibold">
+                    <span className="text-muted-foreground text-end font-semibold w-16">
                       Box {level.box}
                     </span>
                     <div className="flex-1 ml-2 relative flex items-center">
@@ -151,9 +130,9 @@ async function ReportsContent() {
           </Card>
 
           {/* Deck Progress Cards */}
-          <div className="space-y-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {activeDecks.length === 0 ? (
-              <Card className="text-center py-4">
+              <Card className="text-center py-4 md:col-span-2">
                 <p className="text-sm text-muted-foreground">
                   No decks available.
                 </p>

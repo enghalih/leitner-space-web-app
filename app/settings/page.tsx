@@ -115,11 +115,11 @@ export default function SettingsPage() {
   const isDark = mounted && (resolvedTheme === "dark" || theme === "dark");
 
   return (
-    <div className="min-h-screen bg-background px-4 py-6 pb-28 max-w-md mx-auto flex flex-col justify-between">
+    <div className="min-h-screen bg-background px-4 py-6 pb-28 max-w-md md:max-w-3xl lg:max-w-5xl md:ml-64 mx-auto flex flex-col justify-between">
       <div>
         <TopHeader title="Settings" backHref="/dashboard" />
 
-        <main className="space-y-4">
+        <main className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {/* Theme */}
           <Card
             onClick={toggleTheme}

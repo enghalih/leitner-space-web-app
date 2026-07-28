@@ -4,6 +4,7 @@ import { useState } from "react";
 import { ChevronDown, ChevronRight, Inbox, RotateCcw, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Card as CardUI } from "@/components/ui/card";
 import { ResponsiveModal } from "@/components/shared/responsive-modal";
 import { restoreItems, permanentlyDeleteItems } from "@/app/actions/trash";
 
@@ -50,7 +51,6 @@ export default function TrashClient({
   });
 
   // Create a combined list of deck groups to show.
-  // We want to show all deleted decks, plus any active decks that have deleted cards.
   const deckGroups = new Map<string, { id: string; name: string; isDeckDeleted: boolean; cards: Card[] }>();
 
   // Add deleted decks
@@ -107,7 +107,6 @@ export default function TrashClient({
       newSelectedCards.add(cardId);
     } else {
       newSelectedCards.delete(cardId);
-      // If a card is unselected, also unselect its parent deck to avoid confusion
       const newSelectedDecks = new Set(selectedDecks);
       newSelectedDecks.delete(deckId);
       setSelectedDecks(newSelectedDecks);
@@ -120,7 +119,6 @@ export default function TrashClient({
     if (!group || group.cards.length === 0) return false;
 
     const selectedCount = group.cards.filter(c => selectedCards.has(c.id)).length;
-    // If deck is explicitly selected, it should be checked. If not all cards are selected, it's indeterminate.
     if (selectedDecks.has(deckId)) return false;
     
     return selectedCount > 0 && selectedCount < group.cards.length;
@@ -135,6 +133,7 @@ export default function TrashClient({
   };
 
   const hasSelection = selectedDecks.size > 0 || selectedCards.size > 0;
+  const totalSelectedCount = selectedDecks.size + selectedCards.size;
 
   const handleRestore = async () => {
     setLoading(true);
@@ -173,69 +172,110 @@ export default function TrashClient({
 
   return (
     <div className="space-y-6">
-      <div className="space-y-3">
-        {groups.map(group => (
-          <div key={group.id} className="bg-card border border-border rounded-xl overflow-hidden shadow-sm">
-            <div className="flex items-center p-3 gap-3 hover:bg-muted/50 transition-colors">
-              <Checkbox 
-                checked={
-                  isDeckIndeterminate(group.id, group.isDeckDeleted)
-                    ? "indeterminate"
-                    : isDeckChecked(group.id, group.isDeckDeleted)
-                }
-                onCheckedChange={(checked) => handleDeckSelect(group.id, checked === true, group.isDeckDeleted)}
-                className="data-[state=indeterminate]:bg-primary data-[state=indeterminate]:text-primary-foreground"
-              />
-              <button 
-                onClick={() => toggleExpand(group.id)} 
-                className="flex flex-1 items-center gap-2 text-left"
-              >
-                {expandedDecks[group.id] ? (
-                  <ChevronDown className="w-4 h-4 text-muted-foreground" />
-                ) : (
-                  <ChevronRight className="w-4 h-4 text-muted-foreground" />
-                )}
-                <span className="font-semibold text-sm">
-                  {group.name} 
-                  {!group.isDeckDeleted && <span className="text-muted-foreground font-normal ml-1">(Active Deck)</span>}
-                </span>
-                <span className="ml-auto text-xs text-muted-foreground bg-secondary px-2 py-0.5 rounded-full">
-                  {group.cards.length} cards
-                </span>
-              </button>
-            </div>
-
-            {expandedDecks[group.id] && group.cards.length > 0 && (
-              <div className="border-t border-border bg-muted/20 pl-11 pr-3 py-2 space-y-2">
-                {group.cards.map(card => {
-                  const plainText = card.front_content.replace(/<[^>]+>/g, '');
-                  return (
-                    <div 
-                      key={card.id} 
-                      className="flex items-center gap-3 cursor-pointer group/card"
-                      onClick={() => setSelectedCardDetail(card)}
-                    >
-                      <div onClick={(e) => e.stopPropagation()}>
-                        <Checkbox 
-                          checked={selectedCards.has(card.id)}
-                          onCheckedChange={(checked) => handleCardSelect(card.id, group.id, checked === true)}
-                        />
-                      </div>
-                      <div className="flex-1 text-sm text-muted-foreground line-clamp-1 border border-border bg-card px-3 py-2 rounded-lg group-hover/card:bg-muted/50 transition-colors">
-                        {plainText || "Empty card"}
-                      </div>
-                    </div>
-                  );
-                })}
+      {/* 2-Column Responsive Layout (Mobile: 1 column, Desktop: 2 columns) */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-start">
+        {/* Column 1 (Left / Main): Deleted Decks & Cards List */}
+        <div className="md:col-span-2 space-y-3">
+          {groups.map(group => (
+            <div key={group.id} className="bg-card border border-border/40 rounded-xl overflow-hidden shadow-none">
+              <div className="flex items-center p-3 gap-3 hover:bg-muted/50 transition-colors">
+                <Checkbox 
+                  checked={
+                    isDeckIndeterminate(group.id, group.isDeckDeleted)
+                      ? "indeterminate"
+                      : isDeckChecked(group.id, group.isDeckDeleted)
+                  }
+                  onCheckedChange={(checked) => handleDeckSelect(group.id, checked === true, group.isDeckDeleted)}
+                  className="data-[state=indeterminate]:bg-primary data-[state=indeterminate]:text-primary-foreground"
+                />
+                <button 
+                  onClick={() => toggleExpand(group.id)} 
+                  className="flex flex-1 items-center gap-2 text-left"
+                >
+                  {expandedDecks[group.id] ? (
+                    <ChevronDown className="w-4 h-4 text-muted-foreground" />
+                  ) : (
+                    <ChevronRight className="w-4 h-4 text-muted-foreground" />
+                  )}
+                  <span className="font-semibold text-sm">
+                    {group.name} 
+                    {!group.isDeckDeleted && <span className="text-muted-foreground font-normal ml-1">(Active Deck)</span>}
+                  </span>
+                  <span className="ml-auto text-xs text-muted-foreground bg-secondary px-2 py-0.5 rounded-full">
+                    {group.cards.length} cards
+                  </span>
+                </button>
               </div>
-            )}
+
+              {expandedDecks[group.id] && group.cards.length > 0 && (
+                <div className="border-t border-border/40 bg-muted/20 pl-11 pr-3 py-2 space-y-2">
+                  {group.cards.map(card => {
+                    const plainText = card.front_content.replace(/<[^>]+>/g, '');
+                    return (
+                      <div 
+                        key={card.id} 
+                        className="flex items-center gap-3 cursor-pointer group/card"
+                        onClick={() => setSelectedCardDetail(card)}
+                      >
+                        <div onClick={(e) => e.stopPropagation()}>
+                          <Checkbox 
+                            checked={selectedCards.has(card.id)}
+                            onCheckedChange={(checked) => handleCardSelect(card.id, group.id, checked === true)}
+                          />
+                        </div>
+                        <div className="flex-1 text-sm text-muted-foreground line-clamp-1 border border-border/40 bg-card px-3 py-2 rounded-lg group-hover/card:bg-muted/50 transition-colors">
+                          {plainText || "Empty card"}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+
+        {/* Column 2 (Right, Desktop Only): Persistent Action Column */}
+        <CardUI className="hidden md:block md:col-span-1 p-6 space-y-4 border border-border/40 bg-card rounded-2xl sticky top-6">
+          <div>
+            <h3 className="text-base font-bold text-foreground">Trash Actions</h3>
+            <p className="text-xs text-muted-foreground mt-1">
+              Select items from the list to restore or permanently delete them.
+            </p>
           </div>
-        ))}
+
+          <div className="pt-2 border-t border-border/40 flex items-center justify-between text-sm">
+            <span className="font-semibold text-muted-foreground">Selected Items:</span>
+            <span className="font-bold text-foreground">{totalSelectedCount}</span>
+          </div>
+
+          <div className="pt-2 space-y-3">
+            <Button
+              className="w-full h-11 font-bold text-sm"
+              variant="default"
+              onClick={handleRestore}
+              disabled={loading || !hasSelection}
+            >
+              <RotateCcw className="w-4 h-4 mr-2" />
+              Restore Selected
+            </Button>
+            <Button
+              className="w-full h-11 font-bold text-sm"
+              variant="destructive"
+              onClick={handleDelete}
+              disabled={loading || !hasSelection}
+            >
+              <Trash2 className="w-4 h-4 mr-2" />
+              Delete Permanently
+            </Button>
+          </div>
+        </CardUI>
       </div>
 
+      {/* Floating Action Bar (Mobile Only) */}
       {hasSelection && (
-        <div className="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-2rem)] max-w-md">
-          <div className="bg-card border border-border rounded-xl shadow-lg p-3 flex gap-2">
+        <div className="md:hidden fixed bottom-20 left-0 right-0 z-50 px-4 pointer-events-none">
+          <div className="bg-card border border-border rounded-xl p-3 flex gap-2 max-w-md mx-auto pointer-events-auto">
             <Button 
               className="flex-1 font-bold" 
               variant="default"
@@ -296,14 +336,14 @@ export default function TrashClient({
             <div>
               <h4 className="text-sm font-semibold mb-2 text-muted-foreground">Front</h4>
               <div 
-                className="prose prose-sm dark:prose-invert max-w-none bg-secondary/30 p-4 rounded-xl border border-border"
+                className="prose prose-sm dark:prose-invert max-w-none bg-secondary/30 p-4 rounded-xl border border-border/40"
                 dangerouslySetInnerHTML={{ __html: selectedCardDetail.front_content }}
               />
             </div>
             <div>
               <h4 className="text-sm font-semibold mb-2 text-muted-foreground">Back</h4>
               <div 
-                className="prose prose-sm dark:prose-invert max-w-none bg-secondary/30 p-4 rounded-xl border border-border"
+                className="prose prose-sm dark:prose-invert max-w-none bg-secondary/30 p-4 rounded-xl border border-border/40"
                 dangerouslySetInnerHTML={{ __html: selectedCardDetail.back_content }}
               />
             </div>

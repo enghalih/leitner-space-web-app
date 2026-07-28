@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { recordAnswer } from "@/app/actions/study";
 import { TopHeader } from "@/components/shared/top-header";
 import { Card } from "@/components/ui/card";
+import { BottomNav } from "@/components/shared/bottom-nav";
 
 interface StudyInteractiveProps {
   deckId?: string;
@@ -63,7 +64,7 @@ export function StudyInteractive({
 
   if (queue.length === 0) {
     return (
-      <div className="min-h-screen bg-background px-4 py-6 max-w-md mx-auto flex flex-col items-center justify-center text-center">
+      <div className="min-h-screen bg-background px-4 py-6 max-w-md md:max-w-xl md:ml-64 mx-auto flex flex-col items-center justify-center text-center">
         <h2 className="text-xl font-bold mb-2 text-foreground">No cards due!</h2>
         <p className="text-muted-foreground mb-6 text-sm">
           You have no cards to review right now.
@@ -77,7 +78,7 @@ export function StudyInteractive({
 
   if (currentIndex >= queue.length) {
     return (
-      <div className="min-h-screen bg-background px-4 py-6 max-w-md mx-auto flex items-center justify-center">
+      <div className="min-h-screen bg-background px-4 py-6 max-w-md md:max-w-xl md:ml-64 mx-auto flex items-center justify-center">
         <p className="text-muted-foreground text-sm">Redirecting...</p>
       </div>
     );
@@ -162,7 +163,7 @@ export function StudyInteractive({
   const formattedTime = formatTime(timerSeconds);
 
   return (
-    <div className="min-h-screen bg-background px-4 py-6 max-w-md mx-auto flex flex-col justify-between">
+    <div className="min-h-screen bg-background px-4 py-6 max-w-md md:max-w-4xl lg:max-w-6xl md:ml-64 mx-auto flex flex-col justify-between">
       <div>
         {/* Top Header */}
         <TopHeader
@@ -170,106 +171,221 @@ export function StudyInteractive({
           backHref="/dashboard"
         />
 
-        {/* Progress Bar & Ratio Header */}
-        <div className="mb-6">
-          <div className="flex items-center justify-between text-sm font-bold text-foreground mb-1">
-            <span>{progress}%</span>
-            <span>
-              {currentIndex}/{totalCards}
-            </span>
+        {/* --- MOBILE LAYOUT (< md) --- */}
+        <div className="block md:hidden">
+          {/* Progress Bar & Ratio Header */}
+          <div className="mb-6">
+            <div className="flex items-center justify-between text-sm font-bold text-foreground mb-1">
+              <span>{progress}%</span>
+              <span>
+                {currentIndex}/{totalCards}
+              </span>
+            </div>
+            <div className="w-full h-2 bg-muted rounded-full overflow-hidden border border-border/40">
+              <div
+                className="h-full bg-primary rounded-full transition-all duration-300 ease-in-out"
+                style={{ width: `${progress}%` }}
+              />
+            </div>
           </div>
-          <div className="w-full h-2 bg-muted rounded-full overflow-hidden border border-border/40">
-            <div
-              className="h-full bg-primary rounded-full transition-all duration-300 ease-in-out"
-              style={{ width: `${progress}%` }}
-            />
-          </div>
-        </div>
 
-        {/* 3D Flashcard Container */}
-        <div
-          onClick={handleCardClick}
-          className="cursor-pointer select-none relative mb-4"
-          style={{ perspective: "1000px" }}
-        >
+          {/* 3D Flashcard Container */}
           <div
-            className="w-full h-[380px] duration-500 transition-transform relative"
-            style={{
-              transformStyle: "preserve-3d",
-              transform: isFlipped ? "rotateY(180deg)" : "rotateY(0deg)",
-            }}
+            onClick={handleCardClick}
+            className="cursor-pointer select-none relative mb-4"
+            style={{ perspective: "1000px" }}
           >
-            {/* Front Face */}
-            <Card
-              className="absolute inset-0 p-8 flex flex-col items-center justify-center rounded-2xl border border-border/40 bg-card"
-              style={{ backfaceVisibility: "hidden" }}
-            >
-              {renderContent(frontContent)}
-            </Card>
-
-            {/* Back Face */}
-            <Card
-              className="absolute inset-0 p-8 flex flex-col items-center justify-center rounded-2xl border border-border/40 bg-card"
+            <div
+              className="w-full h-[380px] duration-500 transition-transform relative"
               style={{
-                backfaceVisibility: "hidden",
-                transform: "rotateY(180deg)",
+                transformStyle: "preserve-3d",
+                transform: isFlipped ? "rotateY(180deg)" : "rotateY(0deg)",
               }}
             >
-              {renderContent(backContent)}
-            </Card>
-          </div>
-        </div>
+              {/* Front Face */}
+              <Card
+                className="absolute inset-0 p-8 flex flex-col items-center justify-center rounded-2xl border border-border/40 bg-card"
+                style={{ backfaceVisibility: "hidden" }}
+              >
+                {renderContent(frontContent)}
+              </Card>
 
-        {/* Box & Timer Footer Info Row */}
-        <div className="flex items-center justify-between text-sm font-semibold text-foreground mb-6 px-1">
-          {hasRevealedAnswer ? (
-            <div className="flex items-center gap-1">
-              <Timer className="w-4 h-4 text-foreground" />
-              <span>{formattedTime}</span>
+              {/* Back Face */}
+              <Card
+                className="absolute inset-0 p-8 flex flex-col items-center justify-center rounded-2xl border border-border/40 bg-card"
+                style={{
+                  backfaceVisibility: "hidden",
+                  transform: "rotateY(180deg)",
+                }}
+              >
+                {renderContent(backContent)}
+              </Card>
             </div>
-          ) : (
-            <div />
-          )}
-          <span>Box {currentCard.box_level}</span>
+          </div>
+
+          {/* Box & Timer Footer Info Row */}
+          <div className="flex items-center justify-between text-sm font-semibold text-foreground mb-6 px-1">
+            {hasRevealedAnswer ? (
+              <div className="flex items-center gap-1">
+                <Timer className="w-4 h-4 text-foreground" />
+                <span>{formattedTime}</span>
+              </div>
+            ) : (
+              <div />
+            )}
+            <span>Box {currentCard.box_level}</span>
+          </div>
+
+          {/* Mobile Action Buttons */}
+          <div className="pb-4">
+            {!hasRevealedAnswer ? (
+              <Button
+                variant="default"
+                size={"lg"}
+                className="w-full h-12 rounded-full text-base font-bold bg-primary text-primary-foreground hover:bg-primary/90"
+                onClick={handleAnswerClick}
+              >
+                Answer
+              </Button>
+            ) : (
+              <div className="flex items-center gap-4">
+                <Button
+                  variant="destructive"
+                  className="flex-1 h-12 rounded-full text-base font-bold flex items-center justify-center gap-2 bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                  onClick={() => submitAnswer(false)}
+                  disabled={recording}
+                  size={"lg"}
+                >
+                  <X className="w-5 h-5" />
+                  <span>Wrong</span>
+                </Button>
+                <Button
+                  variant="default"
+                  className="flex-1 h-12 rounded-full text-base font-bold flex items-center justify-center gap-2 bg-success text-success-foreground hover:bg-success/90"
+                  onClick={() => submitAnswer(true)}
+                  disabled={recording}
+                  size={"lg"}
+                >
+                  <Check className="w-5 h-5" />
+                  <span>Correct</span>
+                </Button>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* --- DESKTOP 2-COLUMN LAYOUT (>= md) --- */}
+        <div className="hidden md:grid grid-cols-5 gap-8 items-start mb-6">
+          {/* Column 1 (Left / Wider): Large 3D Flashcard */}
+          <div
+            onClick={handleCardClick}
+            className="col-span-3 cursor-pointer select-none relative"
+            style={{ perspective: "1000px" }}
+          >
+            <div
+              className="w-full h-[460px] duration-500 transition-transform relative"
+              style={{
+                transformStyle: "preserve-3d",
+                transform: isFlipped ? "rotateY(180deg)" : "rotateY(0deg)",
+              }}
+            >
+              {/* Front Face */}
+              <Card
+                className="absolute inset-0 p-8 flex flex-col items-center justify-center rounded-2xl border border-border/40 bg-card"
+                style={{ backfaceVisibility: "hidden" }}
+              >
+                {renderContent(frontContent)}
+              </Card>
+
+              {/* Back Face */}
+              <Card
+                className="absolute inset-0 p-8 flex flex-col items-center justify-center rounded-2xl border border-border/40 bg-card"
+                style={{
+                  backfaceVisibility: "hidden",
+                  transform: "rotateY(180deg)",
+                }}
+              >
+                {renderContent(backContent)}
+              </Card>
+            </div>
+          </div>
+
+          {/* Column 2 (Right): Study Control Panel */}
+          <Card className="col-span-2 p-6 space-y-6 border border-border/40 bg-card rounded-2xl">
+            <div>
+              <h3 className="text-base font-bold text-foreground mb-4">Study Progress</h3>
+
+              {/* Progress & Ratio */}
+              <div className="flex items-center justify-between text-sm font-bold text-foreground mb-2">
+                <span>Progress</span>
+                <span>
+                  {progress}% ({currentIndex}/{totalCards})
+                </span>
+              </div>
+              <div className="w-full h-2.5 bg-muted rounded-full overflow-hidden border border-border/40">
+                <div
+                  className="h-full bg-primary rounded-full transition-all duration-300 ease-in-out"
+                  style={{ width: `${progress}%` }}
+                />
+              </div>
+            </div>
+
+            {/* Info Row: Box Level & Timer */}
+            <div className="pt-2 border-t border-border/40 flex items-center justify-between text-sm font-semibold text-foreground">
+              <span className="bg-secondary/40 px-3 py-1 rounded-full text-xs font-bold">
+                Box {currentCard.box_level}
+              </span>
+              {hasRevealedAnswer ? (
+                <div className="flex items-center gap-1.5 text-foreground">
+                  <Timer className="w-4 h-4" />
+                  <span className="font-bold">{formattedTime}</span>
+                </div>
+              ) : (
+                <span className="text-xs text-muted-foreground">Click card or Answer</span>
+              )}
+            </div>
+
+            {/* Action Buttons */}
+            <div className="pt-4 border-t border-border/40">
+              {!hasRevealedAnswer ? (
+                <Button
+                  variant="default"
+                  size="lg"
+                  className="w-full h-14 rounded-full text-base font-bold bg-primary text-primary-foreground hover:bg-primary/90"
+                  onClick={handleAnswerClick}
+                >
+                  Answer
+                </Button>
+              ) : (
+                <div className="flex flex-col gap-3">
+                  <Button
+                    variant="default"
+                    size="lg"
+                    className="w-full h-14 rounded-full text-base font-bold flex items-center justify-center gap-2 bg-success text-success-foreground hover:bg-success/90"
+                    onClick={() => submitAnswer(true)}
+                    disabled={recording}
+                  >
+                    <Check className="w-5 h-5" />
+                    <span>Correct</span>
+                  </Button>
+                  <Button
+                    variant="destructive"
+                    size="lg"
+                    className="w-full h-14 rounded-full text-base font-bold flex items-center justify-center gap-2 bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                    onClick={() => submitAnswer(false)}
+                    disabled={recording}
+                  >
+                    <X className="w-5 h-5" />
+                    <span>Wrong</span>
+                  </Button>
+                </div>
+              )}
+            </div>
+          </Card>
         </div>
       </div>
 
-      {/* Action Buttons */}
-      <div className="pb-4">
-        {!hasRevealedAnswer ? (
-          <Button
-            variant="default"
-            size={"lg"}
-            className="w-full h-12 rounded-full text-base font-bold bg-primary text-primary-foreground hover:bg-primary/90"
-            onClick={handleAnswerClick}
-          >
-            Answer
-          </Button>
-        ) : (
-          <div className="flex items-center gap-4">
-            <Button
-              variant="destructive"
-              className="flex-1 h-12 rounded-full text-base font-bold flex items-center justify-center gap-2 bg-destructive text-destructive-foreground hover:bg-destructive/90"
-              onClick={() => submitAnswer(false)}
-                disabled={recording}
-                size={"lg"}
-            >
-              <X className="w-5 h-5" />
-              <span>Wrong</span>
-            </Button>
-            <Button
-              variant="default"
-              className="flex-1 h-12 rounded-full text-base font-bold flex items-center justify-center gap-2 bg-success text-success-foreground hover:bg-success/90"
-              onClick={() => submitAnswer(true)}
-                disabled={recording}
-                size={"lg"}
-            >
-              <Check className="w-5 h-5" />
-              <span>Correct</span>
-            </Button>
-          </div>
-        )}
-      </div>
+      <BottomNav />
     </div>
   );
 }
