@@ -10,12 +10,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { ResponsiveModal } from "@/components/shared/responsive-modal";
 import { updateDeck } from "@/app/actions/decks";
 import { RenameDeckModal } from "./rename-deck-modal";
 import { DeleteDeckModal } from "./delete-deck-modal";
@@ -127,27 +122,26 @@ export function DeckSettingsInteractive({ deck }: DeckSettingsInteractiveProps) 
         </div>
       </main>
 
-      <Dialog open={isColorModalOpen} onOpenChange={setIsColorModalOpen}>
-        <DialogContent className="sm:max-w-[425px]">
-          <DialogHeader>
-            <DialogTitle>Select Deck Color</DialogTitle>
-          </DialogHeader>
-          <div className="grid grid-cols-5 gap-4 py-4">
-            {PRESET_COLORS.map((c) => (
-              <button
-                key={c}
-                onClick={() => handleUpdateColor(c)}
-                className={`w-12 h-12 rounded-full transition-all mx-auto ${
-                  color === c ? "ring-2 ring-primary ring-offset-2 scale-110" : "hover:scale-110"
-                }`}
-                style={{ backgroundColor: c }}
-                aria-label={`Select color ${c}`}
-                type="button"
-              />
-            ))}
-          </div>
-        </DialogContent>
-      </Dialog>
+      <ResponsiveModal
+        open={isColorModalOpen}
+        onOpenChange={setIsColorModalOpen}
+        title="Select Deck Color"
+      >
+        <div className="grid grid-cols-5 gap-4 py-4">
+          {PRESET_COLORS.map((c) => (
+            <button
+              key={c}
+              onClick={() => handleUpdateColor(c)}
+              className={`w-12 h-12 rounded-full transition-all mx-auto ${
+                color === c ? "ring-2 ring-primary ring-offset-2 scale-110" : "hover:scale-110"
+              }`}
+              style={{ backgroundColor: c }}
+              aria-label={`Select color ${c}`}
+              type="button"
+            />
+          ))}
+        </div>
+      </ResponsiveModal>
 
       <RenameDeckModal 
         deckId={deck.id} 

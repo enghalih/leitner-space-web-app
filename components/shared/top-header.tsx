@@ -1,9 +1,7 @@
 "use client";
 
 import { ChevronLeft } from "lucide-react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Button } from "@/components/ui/button";
 
 interface TopHeaderProps {
   title: string;
@@ -26,19 +24,19 @@ export function TopHeader({ title, backHref, onBack, rightNode }: TopHeaderProps
   };
 
   return (
-    <header className="sticky top-0 z-40 flex items-center h-14 px-4 bg-background/80 backdrop-blur-md border-b border-border">
-      <div className="flex-1 flex items-center min-w-0">
-        <Button variant="ghost" size="icon" onClick={handleBack} className="-ml-2 mr-2 rounded-full flex-shrink-0">
+    <header className="flex items-center justify-between gap-2 mb-6">
+      <div className="flex items-center gap-2">
+        <button
+          type="button"
+          onClick={handleBack}
+          className="text-foreground hover:opacity-80 transition-opacity p-1 -ml-1 rounded-full focus:outline-none"
+          aria-label="Go back"
+        >
           <ChevronLeft className="w-6 h-6" />
-          <span className="sr-only">Back</span>
-        </Button>
-        <h1 className="text-lg font-semibold truncate pr-2">{title}</h1>
+        </button>
+        <h1 className="text-xl font-bold text-foreground">{title}</h1>
       </div>
-      {rightNode && (
-        <div className="flex items-center space-x-2">
-          {rightNode}
-        </div>
-      )}
+      {rightNode && <div className="flex items-center gap-2">{rightNode}</div>}
     </header>
   );
 }

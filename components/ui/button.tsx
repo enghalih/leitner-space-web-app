@@ -10,21 +10,25 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default:
-          "bg-primary text-primary-foreground shadow hover:bg-primary/90",
+          "bg-accent text-accent-foreground hover:bg-accent/90 pointer-events-auto text-base font-bold",
         destructive:
-          "bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90",
-        outline:
-          "border border-input bg-background shadow-sm hover:bg-accent hover:text-accent-foreground",
+          "bg-destructive text-destructive-foreground hover:bg-destructive/90",
+        outline: "border border-input hover:bg-foreground/5",
         secondary:
-          "bg-secondary text-secondary-foreground shadow-sm hover:bg-secondary/80",
+          "bg-secondary text-secondary-foreground hover:bg-secondary/80",
         ghost: "hover:bg-accent hover:text-accent-foreground",
         link: "text-primary underline-offset-4 hover:underline",
+        circle:
+          "w-10 h-10 rounded-full bg-card border border-border/40 text-foreground hover:bg-muted/50 p-0 font-bold flex-shrink-0",
+        circleActive:
+          "w-10 h-10 rounded-full bg-primary text-primary-foreground p-0 font-bold flex-shrink-0",
       },
       size: {
-        default: "h-9 px-4 py-2",
+        default: "px-4 py-2 rounded-full",
         sm: "h-8 rounded-md px-3 text-xs",
-        lg: "h-10 rounded-md px-8",
+        lg: "px-4 py-3 rounded-full",
         icon: "h-9 w-9",
+        circle: "w-10 h-10 rounded-full p-0 flex-shrink-0",
       },
     },
     defaultVariants: {

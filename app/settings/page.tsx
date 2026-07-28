@@ -1,15 +1,23 @@
 "use client";
-import Link from "next/link";
 
+import Link from "next/link";
 import { useState, useEffect } from "react";
 import { useTheme } from "next-themes";
-import { Moon, Sun, Trash2, CalendarDays, ChevronRight } from "lucide-react";
-import { TopHeader } from "@/components/shared/top-header";
+import {
+  Moon,
+  Sun,
+  Trash2,
+  CalendarDays,
+  ChevronRight,
+  Volume2,
+} from "lucide-react";
 import { BottomNav } from "@/components/shared/bottom-nav";
 import { createClient } from "@/lib/supabase/client";
 import { ResponsiveModal } from "@/components/shared/responsive-modal";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Card } from "@/components/ui/card";
+import { TopHeader } from "@/components/shared/top-header";
 
 export default function SettingsPage() {
   const { theme, setTheme, resolvedTheme } = useTheme();
@@ -22,7 +30,9 @@ export default function SettingsPage() {
     setMounted(true);
     async function loadUserSettings() {
       const supabase = createClient();
-      const { data: { user } } = await supabase.auth.getUser();
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
       if (user) {
         const { data } = await supabase
           .from("user_settings")
@@ -48,7 +58,9 @@ export default function SettingsPage() {
 
     try {
       const supabase = createClient();
-      const { data: { user } } = await supabase.auth.getUser();
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
       if (user) {
         await supabase.from("user_settings").upsert(
           { user_id: user.id, theme: nextTheme },
@@ -83,7 +95,9 @@ export default function SettingsPage() {
     setSaving(true);
     try {
       const supabase = createClient();
-      const { data: { user } } = await supabase.auth.getUser();
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
       if (user) {
         await supabase.from("user_settings").upsert(
           { user_id: user.id, leitner_intervals: intervals },
@@ -91,7 +105,6 @@ export default function SettingsPage() {
         );
       }
       setIsIntervalModalOpen(false);
-      // Could show a success toast here
     } catch (e) {
       console.error("Failed to save intervals", e);
     } finally {
@@ -102,66 +115,65 @@ export default function SettingsPage() {
   const isDark = mounted && (resolvedTheme === "dark" || theme === "dark");
 
   return (
-    <div className="min-h-screen bg-secondary/30 pb-20">
-      <TopHeader title="Settings" backHref="/dashboard" />
+    <div className="min-h-screen bg-background px-4 py-6 pb-28 max-w-md mx-auto flex flex-col justify-between">
+      <div>
+        <TopHeader title="Settings" backHref="/dashboard" />
 
-      <main className="p-4 max-w-3xl mx-auto space-y-3">
-        {/* Theme */}
-        <div 
-          onClick={toggleTheme}
-          className="bg-card rounded-xl shadow-sm border border-border p-4 flex items-center justify-between cursor-pointer hover:bg-muted/40 transition-colors select-none"
-        >
-          <div className="flex items-center space-x-3">
-            {isDark ? (
-              <Moon className="w-5 h-5 text-primary" />
-            ) : (
-              <Sun className="w-5 h-5 text-amber-500" />
-            )}
-            <span className="font-semibold text-sm">Theme</span>
-          </div>
-          <div className="flex items-center space-x-2 text-primary bg-primary/10 px-3.5 py-1.5 rounded-full font-bold text-xs">
-            {isDark ? (
-              <>
-                <Moon className="w-3.5 h-3.5" />
-                <span>Dark</span>
-              </>
-            ) : (
-              <>
-                <Sun className="w-3.5 h-3.5 text-amber-500" />
-                <span>Light</span>
-              </>
-            )}
-          </div>
-        </div>
-
-        {/* Reminder (Hidden for now as requested) */}
-        {/* <div className="bg-card rounded-xl shadow-sm border border-border p-4 flex items-center justify-between">
-          ...
-        </div> */}
-
-        {/* Trash */}
-        <Link href="/settings/trash">
-          <div className="bg-card rounded-xl shadow-sm border border-border p-4 flex items-center justify-between cursor-pointer hover:bg-muted/50 transition-colors">
-            <div className="flex items-center space-x-3">
-              <Trash2 className="w-5 h-5 text-muted-foreground" />
-              <span className="font-semibold text-sm">Trash</span>
+        <main className="space-y-4">
+          {/* Theme */}
+          <Card
+            onClick={toggleTheme}
+            className="flex items-center justify-between cursor-pointer hover:bg-muted/50 transition-colors"
+          >
+            <div className="flex items-center gap-3">
+              {isDark ? (
+                <Moon className="w-5 h-5 text-foreground" />
+              ) : (
+                <Sun className="w-5 h-5 text-amber-500" />
+              )}
+              <span className="font-semibold text-base text-foreground">Theme</span>
             </div>
-            <ChevronRight className="w-5 h-5 text-muted-foreground" />
-          </div>
-        </Link>
+            <div className="flex items-center gap-2 text-primary font-bold text-sm">
+              <span>{isDark ? "Dark" : "Light"}</span>
+              <ChevronRight className="w-5 h-5 text-foreground" />
+            </div>
+          </Card>
 
-        {/* Additional Days (Leitner Intervals) */}
-        <div 
-          onClick={() => setIsIntervalModalOpen(true)}
-          className="bg-card rounded-xl shadow-sm border border-border p-4 flex items-center justify-between cursor-pointer hover:bg-muted/50 transition-colors"
-        >
-          <div className="flex items-center space-x-3">
-            <CalendarDays className="w-5 h-5 text-muted-foreground" />
-            <span className="font-semibold text-sm">Additional Days per Box</span>
-          </div>
-          <ChevronRight className="w-5 h-5 text-muted-foreground" />
-        </div>
-      </main>
+          {/* Reminder */}
+          <Card className="flex items-center justify-between cursor-pointer hover:bg-muted/50 transition-colors">
+            <div className="flex items-center gap-3">
+              <Volume2 className="w-5 h-5 text-foreground" />
+              <span className="font-semibold text-base text-foreground">Reminder</span>
+            </div>
+            <ChevronRight className="w-5 h-5 text-foreground" />
+          </Card>
+
+          {/* Trash */}
+          <Link href="/settings/trash" className="block">
+            <Card className="flex items-center justify-between cursor-pointer hover:bg-muted/50 transition-colors">
+              <div className="flex items-center gap-3">
+                <Trash2 className="w-5 h-5 text-foreground" />
+                <span className="font-semibold text-base text-foreground">Trash</span>
+              </div>
+              <ChevronRight className="w-5 h-5 text-foreground" />
+            </Card>
+          </Link>
+
+          {/* Additional Days per Box */}
+          <Card
+            onClick={() => setIsIntervalModalOpen(true)}
+            className="flex items-center justify-between cursor-pointer hover:bg-muted/50 transition-colors"
+          >
+            <div className="flex items-center gap-3">
+              <CalendarDays className="w-5 h-5 text-foreground" />
+              <span className="font-semibold text-base text-foreground">
+                Additional Days per Box
+              </span>
+            </div>
+            <ChevronRight className="w-5 h-5 text-foreground" />
+          </Card>
+        </main>
+      </div>
 
       {/* Intervals Modal */}
       <ResponsiveModal
@@ -171,11 +183,13 @@ export default function SettingsPage() {
         description="Set the number of days before a card in each box appears again."
       >
         <div className="space-y-4 mt-4">
-          <div className="max-h-60 overflow-y-auto space-y-3 px-1">
+          <div className="max-h-60 overflow-y-auto space-y-4 px-1">
             {intervals.map((days, index) => (
-              <div key={index} className="flex items-center space-x-3">
-                <span className="w-16 text-sm font-semibold text-muted-foreground">Box {index + 1}</span>
-                <Input 
+              <div key={index} className="flex items-center gap-4">
+                <span className="w-16 text-sm font-semibold text-muted-foreground">
+                  Box {index + 1}
+                </span>
+                <Input
                   type="number"
                   min="1"
                   value={days}
@@ -188,16 +202,30 @@ export default function SettingsPage() {
           </div>
 
           <div className="flex justify-between items-center pt-2">
-            <Button variant="outline" size="sm" onClick={removeInterval} disabled={intervals.length <= 1}>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={removeInterval}
+              disabled={intervals.length <= 1}
+            >
               - Remove Box
             </Button>
-            <Button variant="outline" size="sm" onClick={addInterval} disabled={intervals.length >= 10}>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={addInterval}
+              disabled={intervals.length >= 10}
+            >
               + Add Box
             </Button>
           </div>
 
-          <div className="pt-4 flex space-x-2">
-            <Button className="flex-1" variant="secondary" onClick={() => setIsIntervalModalOpen(false)}>
+          <div className="pt-4 flex gap-2">
+            <Button
+              className="flex-1"
+              variant="secondary"
+              onClick={() => setIsIntervalModalOpen(false)}
+            >
               Cancel
             </Button>
             <Button className="flex-1" onClick={saveIntervals} disabled={saving}>

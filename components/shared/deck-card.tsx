@@ -3,6 +3,7 @@
 import { MoreVertical } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -13,45 +14,42 @@ import {
 interface DeckCardProps {
   id: string;
   name: string;
-  totalCards: number;
   studyCount: number;
-  color?: string;
 }
 
-export function DeckCard({ id, name, totalCards, studyCount, color = "#5570F1" }: DeckCardProps) {
-  const isFinished = studyCount === 0;
-
-  const content = (
-    <div className={`flex-1 flex items-center space-x-3 transition-opacity ${isFinished ? "opacity-50" : "hover:opacity-90"}`}>
-      {/* Color indicator line */}
-      <div className="w-1.5 h-12 rounded-full flex-shrink-0" style={{ backgroundColor: color }} />
-      <div className="flex-1 min-w-0">
-        <h3 className="font-semibold text-base truncate pr-2">{name}</h3>
-        <p className="text-xs text-muted-foreground mt-0.5">
-          {isFinished ? "Completed" : "Study"} • {studyCount}/{totalCards} Cards
-        </p>
-      </div>
-    </div>
-  );
+export function DeckCard({ id, name, studyCount }: DeckCardProps) {
+  const isCompleted = studyCount === 0;
 
   return (
-    <div className="bg-card text-card-foreground rounded-xl shadow-sm border border-border p-4 flex items-center justify-between">
-      {isFinished ? (
-        <div className="flex-1">{content}</div>
-      ) : (
-        <Link href={`/dashboard/deck/${id}/study`} className="flex-1 min-w-0">
-          {content}
-        </Link>
-      )}
-      
+    <Card className="flex items-center justify-between">
+      <Link href={`/dashboard/deck/${id}/study`} className="flex-1 min-w-0 pr-4">
+        <h3 className="font-bold text-base text-foreground truncate mb-1">
+          {name}
+        </h3>
+        <p className="text-sm">
+          {isCompleted ? (
+            <span className="text-muted-foreground font-normal">Completed</span>
+          ) : (
+            <>
+              <span className="font-bold text-foreground">{studyCount}</span>{" "}
+              <span className="text-muted-foreground font-normal">Cards</span>
+            </>
+          )}
+        </p>
+      </Link>
+
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="ghost" size="icon" className="text-muted-foreground flex-shrink-0">
-            <MoreVertical className="w-5 h-5" />
+          <Button
+            variant="ghost"
+            size="icon"
+            className="w-8 h-8 rounded-full bg-card text-foreground hover:bg-foreground/5 hover:text-foreground flex-shrink-0"
+          >
+            <MoreVertical className="w-4 h-4" />
             <span className="sr-only">More options</span>
           </Button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-44 rounded-xl">
+        <DropdownMenuContent align="end" className="w-44 rounded-lg">
           <DropdownMenuItem asChild>
             <Link href={`/dashboard/deck/${id}/settings`}>Deck Settings</Link>
           </DropdownMenuItem>
@@ -60,6 +58,6 @@ export function DeckCard({ id, name, totalCards, studyCount, color = "#5570F1" }
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
-    </div>
+    </Card>
   );
 }

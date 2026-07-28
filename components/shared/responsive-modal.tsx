@@ -23,6 +23,7 @@ interface ResponsiveModalProps {
   title: string;
   description?: string;
   children: React.ReactNode;
+  className?: string;
 }
 
 export function ResponsiveModal({
@@ -31,18 +32,21 @@ export function ResponsiveModal({
   title,
   description,
   children,
+  className,
 }: ResponsiveModalProps) {
   const isDesktop = useMediaQuery("(min-width: 768px)");
 
   if (isDesktop) {
     return (
       <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className="sm:max-w-[500px]">
+        <DialogContent className={`sm:max-w-[500px] bg-popover max-h-[85vh] flex flex-col ${className || ""}`}>
           <DialogHeader>
-            <DialogTitle>{title}</DialogTitle>
+            <DialogTitle className="text-xl font-bold text-foreground">{title}</DialogTitle>
             {description && <DialogDescription>{description}</DialogDescription>}
           </DialogHeader>
-          {children}
+          <div className="overflow-y-auto max-h-[calc(85vh-8rem)] pr-1">
+            {children}
+          </div>
         </DialogContent>
       </Dialog>
     );
@@ -50,12 +54,12 @@ export function ResponsiveModal({
 
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
-      <DrawerContent>
+      <DrawerContent className={`bg-popover max-h-[85vh] flex flex-col ${className || ""}`}>
         <DrawerHeader className="text-left">
-          <DrawerTitle>{title}</DrawerTitle>
+          <DrawerTitle className="text-xl font-bold text-foreground">{title}</DrawerTitle>
           {description && <DrawerDescription>{description}</DrawerDescription>}
         </DrawerHeader>
-        <div className="px-4 pb-8 overflow-y-auto max-h-[80vh]">
+        <div className="px-4 pb-8 overflow-y-auto max-h-[calc(85vh-6rem)]">
           {children}
         </div>
       </DrawerContent>

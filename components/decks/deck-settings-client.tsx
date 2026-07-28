@@ -1,9 +1,18 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowLeftRight, Palette, Edit3, Trash2 } from "lucide-react";
-import { TopHeader } from "@/components/shared/top-header";
+import Link from "next/link";
+import {
+  ArrowLeftRight,
+  Palette,
+  Edit3,
+  Trash2,
+  ChevronLeft,
+  Volume2,
+  ChevronRight,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -28,14 +37,24 @@ interface DeckSettingsClientProps {
 }
 
 const PRESET_COLORS = [
-  "#5570F1", "#22C55E", "#EF4444", "#EAB308", "#8B5CF6", "#EC4899", 
-  "#F97316", "#14B8A6", "#06B6D4", "#64748B"
+  "#5570F1",
+  "#22C55E",
+  "#EF4444",
+  "#EAB308",
+  "#8B5CF6",
+  "#EC4899",
+  "#F97316",
+  "#14B8A6",
+  "#06B6D4",
+  "#64748B",
 ];
+
+import { TopHeader } from "@/components/shared/top-header";
 
 export function DeckSettingsClient({ deck }: DeckSettingsClientProps) {
   const [direction, setDirection] = useState(deck.cards_direction || "f2b");
   const [color, setColor] = useState(deck.color || "#5570F1");
-  
+
   const [isRenameOpen, setIsRenameOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [isColorModalOpen, setIsColorModalOpen] = useState(false);
@@ -56,77 +75,93 @@ export function DeckSettingsClient({ deck }: DeckSettingsClientProps) {
   };
 
   return (
-    <div className="min-h-screen bg-secondary/30 pb-20">
-      <TopHeader title="Deck Settings" backHref={`/dashboard`} />
+    <div className="min-h-screen bg-background px-4 py-6 pb-28 max-w-md mx-auto flex flex-col justify-between">
+      <div>
+        <TopHeader title="Box Settings" backHref="/dashboard" />
 
-      <main className="p-4 max-w-3xl mx-auto space-y-3">
-        {/* Cards Direction */}
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <div className="bg-card rounded-xl shadow-sm border border-border p-4 flex items-center justify-between cursor-pointer hover:bg-muted/50 transition-colors">
-              <div className="flex items-center space-x-3">
-                <ArrowLeftRight className="w-5 h-5 text-muted-foreground" />
-                <span className="font-semibold text-sm">Cards Direction</span>
+        <main className="space-y-4">
+          {/* Cards Direction */}
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <div className="w-full">
+                <Card className="flex items-center justify-between cursor-pointer hover:bg-muted/50 transition-colors">
+                  <div className="flex items-center gap-3">
+                    <ArrowLeftRight className="w-5 h-5 text-foreground" />
+                    <span className="font-semibold text-base text-foreground">
+                      Cards Direction
+                    </span>
+                  </div>
+                  <div className="text-sm font-semibold flex items-center gap-1 text-foreground">
+                    {direction === "f2b" && (
+                      <>
+                        <ArrowLeftRight className="w-4 h-4" /> F2B
+                      </>
+                    )}
+                    {direction === "b2f" && (
+                      <>
+                        <ArrowLeftRight className="w-4 h-4" /> B2F
+                      </>
+                    )}
+                    {direction === "acak" && <span>Random</span>}
+                  </div>
+                </Card>
               </div>
-              <div className="text-sm font-medium flex items-center">
-                {direction === "f2b" && (
-                  <>F<ArrowLeftRight className="w-3 h-3 mx-1" />B</>
-                )}
-                {direction === "b2f" && (
-                  <>B<ArrowLeftRight className="w-3 h-3 mx-1" />F</>
-                )}
-                {direction === "acak" && (
-                  <span>Random</span>
-                )}
-              </div>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-48 rounded-lg">
+              <DropdownMenuItem onClick={() => handleUpdateDirection("f2b")}>
+                Front to Back (F ⇄ B)
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => handleUpdateDirection("b2f")}>
+                Back to Front (B ⇄ F)
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => handleUpdateDirection("acak")}>
+                Random
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+
+          {/* Reminder */}
+          <Card className="flex items-center justify-between cursor-pointer hover:bg-muted/50 transition-colors">
+            <div className="flex items-center gap-3">
+              <Volume2 className="w-5 h-5 text-foreground" />
+              <span className="font-semibold text-base text-foreground">Reminder</span>
             </div>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-48 rounded-xl">
-            <DropdownMenuItem onClick={() => handleUpdateDirection("f2b")}>
-              Front to Back (F ⇄ B)
-            </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => handleUpdateDirection("b2f")}>
-              Back to Front (B ⇄ F)
-            </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => handleUpdateDirection("acak")}>
-              Random
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+            <ChevronRight className="w-5 h-5 text-foreground" />
+          </Card>
 
-        {/* Color */}
-        <div 
-          className="bg-card rounded-xl shadow-sm border border-border p-4 flex items-center justify-between cursor-pointer hover:bg-muted/50 transition-colors"
-          onClick={() => setIsColorModalOpen(true)}
-        >
-          <div className="flex items-center space-x-3">
-            <Palette className="w-5 h-5 text-muted-foreground" />
-            <span className="font-semibold text-sm">Color</span>
-          </div>
-          <div className="w-5 h-5 rounded-full" style={{ backgroundColor: color }} />
-        </div>
+          {/* Color */}
+          <Card
+            className="flex items-center justify-between cursor-pointer hover:bg-muted/50 transition-colors"
+            onClick={() => setIsColorModalOpen(true)}
+          >
+            <div className="flex items-center gap-3">
+              <Palette className="w-5 h-5 text-foreground" />
+              <span className="font-semibold text-base text-foreground">Color</span>
+            </div>
+            <div
+              className="w-5 h-5 rounded-full"
+              style={{ backgroundColor: color }}
+            />
+          </Card>
 
-        {/* Actions */}
-        <div className="pt-4 space-y-3">
-          <Button 
-            variant="outline" 
-            className="w-full h-12 rounded-xl text-primary border-transparent bg-card shadow-sm hover:bg-muted font-semibold text-sm"
+          {/* Action Cards */}
+          <Card
+            className="flex items-center justify-center gap-2 cursor-pointer hover:bg-muted/50 transition-colors text-primary"
             onClick={() => setIsRenameOpen(true)}
           >
-            <Edit3 className="w-4 h-4 mr-2" />
-            Rename
-          </Button>
-          
-          <Button 
-            variant="outline" 
-            className="w-full h-12 rounded-xl text-destructive border-transparent bg-card shadow-sm hover:bg-muted font-semibold text-sm"
+            <Edit3 className="w-5 h-5" />
+            <span className="font-bold text-base">Rename</span>
+          </Card>
+
+          <Card
+            className="flex items-center justify-center gap-2 cursor-pointer hover:bg-muted/50 transition-colors text-destructive"
             onClick={() => setIsDeleteOpen(true)}
           >
-            <Trash2 className="w-4 h-4 mr-2" />
-            Delete
-          </Button>
-        </div>
-      </main>
+            <Trash2 className="w-5 h-5" />
+            <span className="font-bold text-base">Delete</span>
+          </Card>
+        </main>
+      </div>
 
       <Dialog open={isColorModalOpen} onOpenChange={setIsColorModalOpen}>
         <DialogContent className="sm:max-w-[300px]">
@@ -139,7 +174,9 @@ export function DeckSettingsClient({ deck }: DeckSettingsClientProps) {
                 key={c}
                 onClick={() => handleUpdateColor(c)}
                 className={`w-10 h-10 rounded-full transition-all mx-auto ${
-                  color === c ? "ring-2 ring-primary ring-offset-2 scale-110" : "hover:scale-110"
+                  color === c
+                    ? "ring-2 ring-primary ring-offset-2 scale-110"
+                    : "hover:scale-110"
                 }`}
                 style={{ backgroundColor: c }}
                 aria-label={`Select color ${c}`}
@@ -150,17 +187,17 @@ export function DeckSettingsClient({ deck }: DeckSettingsClientProps) {
         </DialogContent>
       </Dialog>
 
-      <RenameDeckModal 
-        deckId={deck.id} 
-        initialName={deck.name} 
-        open={isRenameOpen} 
-        onOpenChange={setIsRenameOpen} 
+      <RenameDeckModal
+        deckId={deck.id}
+        initialName={deck.name}
+        open={isRenameOpen}
+        onOpenChange={setIsRenameOpen}
       />
-      <DeleteDeckModal 
-        deckId={deck.id} 
-        deckName={deck.name} 
-        open={isDeleteOpen} 
-        onOpenChange={setIsDeleteOpen} 
+      <DeleteDeckModal
+        deckId={deck.id}
+        deckName={deck.name}
+        open={isDeleteOpen}
+        onOpenChange={setIsDeleteOpen}
       />
     </div>
   );

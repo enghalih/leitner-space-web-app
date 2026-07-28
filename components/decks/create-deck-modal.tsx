@@ -2,18 +2,10 @@
 
 import { useState, ReactNode } from "react";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { createDeck } from "@/app/actions/decks";
+import { ResponsiveModal } from "@/components/shared/responsive-modal";
 
 interface CreateDeckModalProps {
   children: ReactNode;
@@ -30,7 +22,7 @@ export function CreateDeckModal({ children }: CreateDeckModalProps) {
     setError("");
     const formData = new FormData(e.currentTarget);
     const result = await createDeck(formData);
-    
+
     setLoading(false);
     if (result.error) {
       setError(result.error);
@@ -40,41 +32,44 @@ export function CreateDeckModal({ children }: CreateDeckModalProps) {
   };
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
+    <>
+      <div onClick={() => setOpen(true)} className="inline-block cursor-pointer">
         {children}
-      </DialogTrigger>
-      <DialogContent className="sm:max-w-[425px]">
-        <form onSubmit={handleSubmit}>
-          <DialogHeader>
-            <DialogTitle>Create New Deck</DialogTitle>
-            <DialogDescription>
-              Give your new deck a name to start adding flashcards.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="grid gap-4 py-4">
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="name">Name</Label>
-              <Input
-                id="name"
-                name="name"
-                placeholder="e.g. Spanish Vocabulary"
-                required
-                autoFocus
-              />
-            </div>
-            {error && <p className="text-sm text-destructive">{error}</p>}
+      </div>
+
+      <ResponsiveModal
+        open={open}
+        onOpenChange={setOpen}
+        title="Create New Deck"
+        description="Give your new deck a name to start adding flashcards."
+      >
+        <form onSubmit={handleSubmit} className="space-y-4 mt-2">
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="name">Name</Label>
+            <Input
+              id="name"
+              name="name"
+              placeholder="e.g. Spanish Vocabulary"
+              required
+              autoFocus
+            />
           </div>
-          <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => setOpen(false)}>
+          {error && <p className="text-sm text-destructive">{error}</p>}
+
+          <div className="flex justify-end gap-2 pt-2">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setOpen(false)}
+            >
               Cancel
             </Button>
             <Button type="submit" disabled={loading}>
               {loading ? "Creating..." : "Create"}
             </Button>
-          </DialogFooter>
+          </div>
         </form>
-      </DialogContent>
-    </Dialog>
+      </ResponsiveModal>
+    </>
   );
 }

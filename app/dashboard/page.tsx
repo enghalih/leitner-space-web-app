@@ -28,98 +28,90 @@ async function DashboardContent() {
   // Fetch Cards to calculate stats
   const { data: cards } = await supabase
     .from("cards")
-    .select("deck_id, next_review_date, last_reviewed_at")
+    .select("deck_id, next_review_date")
     .eq("user_id", userData.user.id)
     .is("deleted_at", null);
 
-  // Group cards by deck
-  const deckStats: Record<string, { leftToday: number, totalToday: number }> = {};
-  
+  // Group cards due today by deck
+  const deckStats: Record<string, { dueToday: number }> = {};
+  let totalDueAllDecks = 0;
+
   if (decks) {
-    decks.forEach(d => {
-      deckStats[d.id] = { leftToday: 0, totalToday: 0 };
+    decks.forEach((d) => {
+      deckStats[d.id] = { dueToday: 0 };
     });
   }
 
   if (cards) {
     const now = new Date();
-    const startOfDay = new Date();
-    startOfDay.setHours(0, 0, 0, 0);
 
-    cards.forEach(card => {
+    cards.forEach((card) => {
       if (!deckStats[card.deck_id]) return;
 
       const reviewDate = new Date(card.next_review_date);
       const isDue = reviewDate <= now;
-      
-      const lastReviewedDate = card.last_reviewed_at ? new Date(card.last_reviewed_at) : null;
-      const studiedToday = lastReviewedDate && lastReviewedDate >= startOfDay && reviewDate > now;
 
       if (isDue) {
-        deckStats[card.deck_id].leftToday += 1;
-        deckStats[card.deck_id].totalToday += 1;
-      } else if (studiedToday) {
-        deckStats[card.deck_id].totalToday += 1;
+        deckStats[card.deck_id].dueToday += 1;
+        totalDueAllDecks += 1;
       }
     });
   }
 
   return (
-    <div className="relative min-h-screen bg-secondary/30 pb-24">
-      {/* Top Header */}
-      <header className="sticky top-0 z-40 flex items-center justify-between h-16 px-4 bg-background border-b border-border">
-        <h1 className="text-xl font-bold flex items-center space-x-2">
-          <span>Leitner Space</span>
-        </h1>
-        <div className="flex items-center space-x-3">
-          <div className="flex items-center space-x-1 text-orange-500 bg-orange-500/10 px-2 py-1 rounded-full">
-            <Flame className="w-4 h-4 fill-current" />
-            <span className="text-sm font-bold">5</span>
+    <div className="min-h-screen bg-background px-4 py-6 pb-32 max-w-md mx-auto flex flex-col justify-between">
+      <div>
+        {/* Header */}
+        <header className="flex items-center justify-between mb-6">
+          <h1 className="text-xl font-bold text-foreground">Leitner Space</h1>
+          <div className="flex items-center gap-4">
+            <div className="flex items-center gap-1 font-bold text-orange-500">
+              <Flame className="w-4 h-4 fill-orange-500 text-orange-500" />
+              <span>5</span>
+            </div>
+            <CreateDeckModal>
+              <button
+                type="button"
+                className="w-10 h-10 rounded-full bg-card border border-border/40 flex items-center justify-center text-foreground hover:bg-card/80 transition-colors"
+                aria-label="Create Deck"
+              >
+                <Plus className="w-5 h-5" />
+              </button>
+            </CreateDeckModal>
           </div>
-          <CreateDeckModal>
-            <Button variant="outline" size="icon" className="rounded-full w-8 h-8">
-              <Plus className="w-4 h-4" />
-            </Button>
-          </CreateDeckModal>
-        </div>
-      </header>
+        </header>
 
-      {/* Main Content List */}
-      <div className="p-4 space-y-4 max-w-3xl mx-auto">
+        {/* Deck List */}
         {!decks || decks.length === 0 ? (
-          <div className="flex flex-col items-center justify-center p-12 text-center border rounded-xl border-dashed bg-card mt-8">
-            <h3 className="text-lg font-medium">No decks yet</h3>
-            <p className="text-sm text-muted-foreground mt-2 mb-6">
+          <div className="flex flex-col items-center justify-center p-8 text-center rounded-lg border border-dashed border-border bg-card mt-4">
+            <h3 className="text-base font-medium text-foreground">
+              No decks yet
+            </h3>
+            <p className="text-sm text-muted-foreground mt-1 mb-4">
               Create your first deck to start learning!
             </p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="space-y-4">
             {decks.map((deck) => (
               <DeckCard
                 key={deck.id}
                 id={deck.id}
                 name={deck.name}
-                totalCards={deckStats[deck.id]?.totalToday || 0}
-                studyCount={deckStats[deck.id]?.leftToday || 0}
-                color={deck.color || "#5570F1"}
+                studyCount={deckStats[deck.id]?.dueToday || 0}
               />
             ))}
           </div>
         )}
       </div>
 
-      {/* Floating Study All Button */}
+      {/* Sticky Bottom Study All Button */}
       {decks && decks.length > 0 && (
-        <div className="fixed bottom-20 left-0 w-full px-4 z-40 pointer-events-none">
-          <div className="max-w-3xl mx-auto flex justify-center">
-            <Button 
-              asChild
-              className="w-full max-w-md rounded-full h-12 shadow-lg pointer-events-auto text-base font-semibold"
-              size="lg"
-            >
+        <div className="fixed bottom-20 left-0 right-0 px-4 z-30 pointer-events-none">
+          <div className="max-w-sm mx-auto">
+            <Button asChild variant={"default"} size={"lg"} className="w-full">
               <Link href="/dashboard/study">
-                Study All
+                Study All ({totalDueAllDecks})
               </Link>
             </Button>
           </div>
@@ -131,7 +123,7 @@ async function DashboardContent() {
 
 export default function DashboardPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-secondary/30" />}>
+    <Suspense fallback={<div className="min-h-screen bg-background" />}>
       <DashboardContent />
     </Suspense>
   );

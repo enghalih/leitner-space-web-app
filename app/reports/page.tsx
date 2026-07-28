@@ -1,10 +1,11 @@
 import { Layers } from "lucide-react";
-import { TopHeader } from "@/components/shared/top-header";
 import { BottomNav } from "@/components/shared/bottom-nav";
 import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { connection } from "next/server";
+import { Card } from "@/components/ui/card";
+import { TopHeader } from "@/components/shared/top-header";
 
 async function ReportsContent() {
   await connection();
@@ -12,7 +13,7 @@ async function ReportsContent() {
   const { data: userData } = await supabase.auth.getUser();
 
   if (!userData?.user) {
-    redirect("/login");
+    redirect("/auth/login");
   }
 
   // Fetch all active cards
@@ -47,8 +48,7 @@ async function ReportsContent() {
   // Calculate Total Studied (cards reviewed at least once)
   const totalStudied = activeCards.filter((c) => c.last_reviewed_at !== null).length;
 
-  // Calculate Box Distribution
-  // Create an array for all possible boxes from 1 to maxBox
+  // Calculate Box Distribution (Keep exact graphic logic)
   const boxDistribution = Array.from({ length: maxBox }, (_, i) => {
     const boxLevel = i + 1;
     const count = activeCards.filter((c) => c.box_level === boxLevel).length;
@@ -60,7 +60,6 @@ async function ReportsContent() {
   const deckMastery = activeDecks.map((deck) => {
     const deckCards = activeCards.filter((c) => c.deck_id === deck.id);
     const totalDeckCards = deckCards.length;
-    // Considered mastered if it's in the max box
     const masteredCards = deckCards.filter((c) => c.box_level >= maxBox).length;
     const percentage = totalDeckCards > 0 ? Math.round((masteredCards / totalDeckCards) * 100) : 0;
 
@@ -73,76 +72,120 @@ async function ReportsContent() {
   });
 
   return (
-    <div className="min-h-screen bg-secondary/30 pb-20">
-      <TopHeader title="Reports" backHref="/dashboard" />
+    <div className="min-h-screen bg-background px-4 py-6 pb-28 max-w-md mx-auto flex flex-col justify-between">
+      <div>
+        <TopHeader title="Reports" backHref="/dashboard" />
 
-      <main className="p-4 max-w-3xl mx-auto space-y-6">
-        {/* Top Stats */}
-        <div className="bg-card rounded-2xl shadow-sm border border-border overflow-hidden">
-          <div className="flex items-center justify-between p-4">
-            <div className="flex items-center space-x-2 text-muted-foreground">
-              <Layers className="w-5 h-5" />
-              <span className="font-semibold">Total Studied</span>
+        <main className="space-y-4">
+          {/* Streak Card */}
+          {/* <Card className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <Flame className="w-5 h-5 text-foreground" />
+              <span className="font-semibold text-base text-foreground">Streak</span>
             </div>
-            <div className="font-bold text-lg">
-              {totalStudied} <span className="text-sm text-muted-foreground font-normal">cards</span>
+            <div className="flex items-baseline">
+              <span className="font-bold text-lg text-foreground">10</span>
+              <span className="text-sm font-normal text-muted-foreground ml-1">days</span>
             </div>
-          </div>
-        </div>
+          </Card> */}
 
-        {/* Chart */}
-        <div>
-          <h2 className="text-sm font-semibold mb-3">Leitner Box Distribution</h2>
-          <div className="bg-card rounded-2xl shadow-sm border border-border p-4 pt-6">
+          {/* Total Studied Card */}
+          <Card className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <Layers className="w-5 h-5 text-foreground" />
+              <span className="font-semibold text-base text-foreground">
+                Total Studied
+              </span>
+            </div>
+            <div className="flex items-baseline">
+              <span className="font-bold text-lg text-foreground">
+                {totalStudied}
+              </span>
+              <span className="text-sm font-normal text-muted-foreground ml-1">
+                cards
+              </span>
+            </div>
+          </Card>
+
+          {/* Accuracy Card
+          <Card className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <Target className="w-5 h-5 text-foreground" />
+              <span className="font-semibold text-base text-foreground">Accuracy</span>
+            </div>
+            <span className="font-bold text-lg text-foreground">50%</span>
+          </Card> */}
+
+          {/* Leitner Level Distribution Chart Card */}
+          <Card className="p-4 space-y-4">
+            <h2 className="text-lg font-bold text-foreground">
+              Leitner Level Distribution
+            </h2>
             {activeCards.length === 0 ? (
-              <p className="text-center text-sm text-muted-foreground py-4">No cards available.</p>
+              <p className="text-center text-sm text-muted-foreground py-4">
+                No cards available.
+              </p>
             ) : (
-              <div className="space-y-3">
+              <div className="space-y-4">
                 {boxDistribution.map((level) => (
-                  <div key={level.box} className="flex items-center text-xs font-medium">
-                    <span className="w-12 text-muted-foreground font-semibold">Box {level.box}</span>
+                  <div
+                    key={level.box}
+                    className="flex items-center text-xs font-medium"
+                  >
+                    <span className="text-muted-foreground text-end font-semibold">
+                      Box {level.box}
+                    </span>
                     <div className="flex-1 ml-2 relative flex items-center">
-                      <div 
+                      <div
                         className="h-6 bg-primary/70 rounded-md transition-all duration-500"
-                        style={{ width: `${level.percent}%` }}
+                        style={{ width: `${Math.max(level.percent, 4)}%` }}
                       />
-                      <span className="ml-2 text-xs font-bold text-foreground">{level.percent}% ({level.count})</span>
+                      <span className="ml-2 text-xs font-bold text-foreground">
+                        {level.count} ({level.percent}%)
+                      </span>
                     </div>
                   </div>
                 ))}
               </div>
             )}
-          </div>
-        </div>
+          </Card>
 
-        {/* Deck Progress (Cards in Max Box) */}
-        <div className="space-y-3">
-          <h2 className="text-sm font-semibold mb-1">Deck Mastery (Box {maxBox})</h2>
-          {activeDecks.length === 0 ? (
-             <p className="text-center text-sm text-muted-foreground py-4 bg-card rounded-xl border border-border">No decks available.</p>
-          ) : (
-            deckMastery.map((deck) => (
-              <div key={deck.id} className="bg-card rounded-xl shadow-sm border border-border p-4 space-y-2">
-                <div className="flex justify-between items-center">
-                  <div>
-                    <h3 className="font-semibold text-sm">{deck.name}</h3>
-                    <p className="text-xs text-muted-foreground">Completed: {deck.progress}</p>
+          {/* Deck Progress Cards */}
+          <div className="space-y-4">
+            {activeDecks.length === 0 ? (
+              <Card className="text-center py-4">
+                <p className="text-sm text-muted-foreground">
+                  No decks available.
+                </p>
+              </Card>
+            ) : (
+              deckMastery.map((deck) => (
+                <Card key={deck.id} className="space-y-2">
+                  <div className="flex justify-between items-center">
+                    <div>
+                      <h3 className="font-bold text-base text-foreground">
+                        {deck.name}
+                      </h3>
+                      <p className="text-xs text-muted-foreground mt-0.5">
+                        Completed: {deck.progress}
+                      </p>
+                    </div>
+                    <div className="font-bold text-base text-foreground">
+                      {deck.percentage}%
+                    </div>
                   </div>
-                  <div className="font-bold text-sm text-primary">
-                    {deck.percentage}%
+                  <div className="w-full h-1.5 bg-secondary/20 rounded-full overflow-hidden">
+                    <div
+                      className="h-full bg-primary rounded-full transition-all duration-300"
+                      style={{ width: `${deck.percentage}%` }}
+                    />
                   </div>
-                </div>
-                <div className="w-full h-2 bg-secondary rounded-full overflow-hidden">
-                  <div 
-                    className="h-full bg-primary rounded-full transition-all duration-300"
-                    style={{ width: `${deck.percentage}%` }}
-                  />
-                </div>
-              </div>
-            ))
-          )}
-        </div>
-      </main>
+                </Card>
+              ))
+            )}
+          </div>
+        </main>
+      </div>
 
       <BottomNav />
     </div>
@@ -151,7 +194,7 @@ async function ReportsContent() {
 
 export default function ReportsPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-secondary/30" />}>
+    <Suspense fallback={<div className="min-h-screen bg-background" />}>
       <ReportsContent />
     </Suspense>
   );

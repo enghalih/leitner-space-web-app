@@ -1,3 +1,27 @@
+## 2026-07-28 (Unified ResponsiveModal & Dialog/Drawer Standardization)
+**Fitur & Penyempurnaan UI yang Ditambahkan:**
+- **Komponen Reusable `ResponsiveModal` (`components/shared/responsive-modal.tsx`):**
+  - Membuat satu komponen dasar terpadu yang merender `Dialog` pada tampilan Desktop (`min-width: 768px`) dan `Drawer` (Bottom Sheet) pada tampilan Mobile.
+  - Memastikan warna latar belakang modal selalu menggunakan `bg-popover` di semua komponen Dialog dan Drawer.
+  - Menyelaraskan batas tinggi maksimal (`max-h-[85vh]`) dan kontainer dengan `overflow-y-auto` agar modal yang kontennya melebihi layar dapat di-scroll dengan rapi.
+- **Penerapan di Seluruh Modal Aplikasi:**
+  - `CreateDeckModal` (`components/decks/create-deck-modal.tsx`)
+  - `RenameDeckModal` (`components/decks/rename-deck-modal.tsx`)
+  - `DeleteDeckModal` (`components/decks/delete-deck-modal.tsx`)
+  - `CardBottomSheet` (`components/cards/card-bottom-sheet.tsx`)
+  - Modal Konfirmasi Hapus Kartu (`components/cards/deck-page-interactive.tsx`)
+  - Modal Pilih Warna (`components/decks/deck-settings-interactive.tsx`)
+  - Modal Trash Confirmation & Detail (`app/settings/trash/trash-client.tsx`)
+  - Modal Study Intervals (`app/settings/page.tsx`)
+
+**Status Database:**
+- Tidak ada perubahan pada schema database.
+
+**Langkah Berikutnya:**
+- Menjaga konsistensi visual dan aturan spacing/no-shadow di seluruh aplikasi.
+
+---
+
 ## 2026-07-25 (Trash & Reports)
 **Fitur & Penyempurnaan UI yang Ditambahkan:**
 - **Reports Page (`/reports`):** 
