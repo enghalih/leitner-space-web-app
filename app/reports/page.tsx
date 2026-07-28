@@ -165,15 +165,15 @@ async function ReportsContent() {
           </div>
         </main>
       </div>
-
-      <BottomNav />
     </div>
   );
 }
 
+import ReportsLoading from "./loading";
+
 export default function ReportsPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-background" />}>
+    <Suspense fallback={<ReportsLoading />}>
       <ReportsContent />
     </Suspense>
   );

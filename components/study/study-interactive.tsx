@@ -384,8 +384,6 @@ export function StudyInteractive({
           </Card>
         </div>
       </div>
-
-      <BottomNav />
     </div>
   );
 }

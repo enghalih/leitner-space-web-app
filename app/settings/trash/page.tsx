@@ -10,7 +10,7 @@ async function TrashContent() {
   const { decks, cards, error } = await getTrashData();
 
   return (
-    <div className="min-h-screen bg-secondary/30 pb-20 px-4 py-6 max-w-md md:max-w-4xl lg:max-w-5xl md:ml-64 mx-auto">
+    <div className="min-h-screen pb-20 px-4 py-6 max-w-md md:max-w-4xl lg:max-w-5xl md:ml-64 mx-auto">
       <TopHeader title="Trash" backHref="/settings" />
 
       <main className="space-y-6">
@@ -22,15 +22,15 @@ async function TrashContent() {
           <TrashClient initialDecks={decks || []} initialCards={cards || []} />
         )}
       </main>
-
-      <BottomNav />
     </div>
   );
 }
 
+import TrashLoading from "./loading";
+
 export default function TrashPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-secondary/30" />}>
+    <Suspense fallback={<TrashLoading />}>
       <TrashContent />
     </Suspense>
   );

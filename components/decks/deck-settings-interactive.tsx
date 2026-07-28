@@ -156,8 +156,6 @@ export function DeckSettingsInteractive({ deck }: DeckSettingsInteractiveProps) 
         open={isDeleteOpen} 
         onOpenChange={setIsDeleteOpen} 
       />
-
-      <BottomNav />
     </div>
   );
 }

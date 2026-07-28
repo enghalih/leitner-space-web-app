@@ -124,9 +124,11 @@ async function DashboardContent() {
   );
 }
 
+import DashboardLoading from "./loading";
+
 export default function DashboardPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-background" />}>
+    <Suspense fallback={<DashboardLoading />}>
       <DashboardContent />
     </Suspense>
   );

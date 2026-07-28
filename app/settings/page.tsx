@@ -234,8 +234,6 @@ export default function SettingsPage() {
           </div>
         </div>
       </ResponsiveModal>
-
-      <BottomNav />
     </div>
   );
 }

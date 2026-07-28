@@ -292,8 +292,6 @@ export function DeckPageInteractive({
         initialBack={editingCard?.back_content}
         onSave={handleSaveCard}
       />
-
-      <BottomNav />
     </div>
   );
 }

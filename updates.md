@@ -10,9 +10,18 @@
     - **Kolom 1 (Kiri)**: Daftar kelompok deck dan kartu terhapus.
     - **Kolom 2 (Kanan)**: Panel aksi tetap (Action Panel Card) berisi ringkasan jumlah item terpilih dan tombol **Restore Selected** & **Delete Permanently**.
   - Pada layar seluler (`< md`), menggunakan daftar vertikal dan bar aksi melayang di bagian bawah.
-- **Halaman Deck Settings Responsif (`components/decks/deck-settings-client.tsx`):**
-  - Mengubah tata letak kartu pengaturan deck menggunakan grid 2 kolom (`grid grid-cols-1 md:grid-cols-2 gap-4`) persis seperti halaman Settings (`/settings`).
-  - Menyesuaikan offset desktop (`md:ml-64 max-w-5xl`), mengganti modal warna ke `ResponsiveModal`, dan mengintegrasikan navigasi `BottomNav`.
+- **Struktur Layout Root & Navigasi Permanen (`app/layout.tsx`):**
+  - Memindahkan `BottomNav` (yang berisi `Sidebar` desktop & navbar seluler) ke dalam `app/layout.tsx` utama.
+  - Memastikan `Sidebar` dan elemen navigasi **tetap berada di layar (tidak di-unmount/kosong)** saat berpindah halaman.
+- **Komponen Skeleton Loading Instan Next.js (`loading.tsx`):**
+  - Membuat `components/ui/skeleton.tsx` dengan efek `animate-pulse` halus.
+  - Membuat file `loading.tsx` berisi kerangka halaman (skeleton loader) di semua rute:
+    - Dashboard (`app/loading.tsx` & `app/dashboard/loading.tsx`)
+    - Reports (`app/reports/loading.tsx`)
+    - Settings (`app/settings/loading.tsx`)
+    - Trash (`app/settings/trash/loading.tsx`)
+    - Deck Flashcards (`app/dashboard/deck/[id]/loading.tsx`)
+    - Study Mode (`app/dashboard/study/loading.tsx` & `app/dashboard/deck/[id]/study/loading.tsx`)
 
 **Status Database:**
 - Tidak ada perubahan pada schema database.

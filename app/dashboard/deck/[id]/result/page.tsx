@@ -57,8 +57,6 @@ async function ResultContent({ params }: { params: Promise<{ id: string }> }) {
           </Button>
         </div>
       </main>
-
-      <BottomNav />
     </div>
   );
 }
