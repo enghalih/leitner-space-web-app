@@ -1,5 +1,5 @@
 ---
-trigger: always_on
+trigger: manual
 ---
 
 - hanya boleh menggunakan spacing 4 atau kelipatan 8 ketika mendesain.
