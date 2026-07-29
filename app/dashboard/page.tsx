@@ -68,10 +68,10 @@ async function DashboardContent() {
             <span className="hidden md:inline">Decks</span>
           </h1>
           <div className="flex items-center gap-4">
-            <div className="flex items-center gap-1 font-bold text-orange-500">
+            {/* <div className="flex items-center gap-1 font-bold text-orange-500">
               <Flame className="w-4 h-4 fill-orange-500 text-orange-500" />
               <span>5</span>
-            </div>
+            </div> */}
             <CreateDeckModal>
               <button
                 type="button"

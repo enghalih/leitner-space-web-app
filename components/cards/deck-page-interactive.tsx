@@ -185,7 +185,7 @@ export function DeckPageInteractive({
         </div>
 
         {/* Box Filter Badges (1..7) */}
-        <div className="flex items-center justify-between gap-1 overflow-x-auto pb-1">
+        <div className="flex items-center justify-between md:justify-center md:gap-3 gap-1 overflow-x-auto pb-1">
           {[1, 2, 3, 4, 5, 6, 7].map((num) => {
             const isActive = activeBox === num;
             return (

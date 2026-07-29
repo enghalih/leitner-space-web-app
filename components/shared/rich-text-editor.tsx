@@ -56,7 +56,7 @@ const MenuBar = ({ editor }: { editor: any }) => {
   }
 
   return (
-    <div className="border-b p-2 flex flex-wrap gap-1 bg-muted/30">
+    <div className="border-b border-border/80 p-2 flex flex-wrap gap-1 bg-popover">
       <Toggle
         size="sm"
         pressed={editor.isActive("bold")}
@@ -130,7 +130,7 @@ export function RichTextEditor({ content, onChange, placeholder }: RichTextEdito
   });
 
   return (
-    <div className="border rounded-md overflow-hidden bg-background">
+    <div className="border border-border/80 rounded-lg overflow-hidden bg-popover">
       <MenuBar editor={editor} />
       <EditorContent editor={editor} />
     </div>

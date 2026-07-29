@@ -16,8 +16,8 @@ const navItems = [
 function BottomNavContent() {
   const pathname = usePathname();
 
-  // Hide navigation on auth pages if any
-  if (pathname.startsWith("/auth")) {
+  // Hide navigation on landing page and auth pages
+  if (pathname === "/" || pathname.startsWith("/auth")) {
     return null;
   }
 

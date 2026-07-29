@@ -13,16 +13,21 @@ export async function createDeck(formData: FormData) {
   const { data: userData, error: userError } = await supabase.auth.getUser();
   if (userError || !userData.user) return { error: "Not authenticated" };
 
-  const { error } = await supabase.from("decks").insert({
-    name,
-    color,
-    user_id: userData.user.id,
-  });
+  const { data, error } = await supabase
+    .from("decks")
+    .insert({
+      name,
+      color,
+      user_id: userData.user.id,
+    })
+    .select()
+    .single();
 
   if (error) return { error: error.message };
 
   revalidatePath("/dashboard");
-  return { success: true };
+  revalidatePath("/dashboard/study");
+  return { success: true, deckId: data.id };
 }
 
 export async function updateDeck(id: string, formData: FormData) {
@@ -44,8 +49,10 @@ export async function updateDeck(id: string, formData: FormData) {
   if (error) return { error: error.message };
 
   revalidatePath("/dashboard");
-  revalidatePath(`/decks/${id}`);
-  revalidatePath(`/decks/${id}/settings`);
+  revalidatePath("/dashboard/study");
+  revalidatePath(`/dashboard/deck/${id}`);
+  revalidatePath(`/dashboard/deck/${id}/settings`);
+  revalidatePath(`/dashboard/deck/${id}/study`);
   return { success: true };
 }
 

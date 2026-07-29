@@ -65,11 +65,18 @@ export function StudyInteractive({
   if (queue.length === 0) {
     return (
       <div className="min-h-screen bg-background px-4 py-6 max-w-md md:max-w-xl md:ml-64 mx-auto flex flex-col items-center justify-center text-center">
-        <h2 className="text-xl font-bold mb-2 text-foreground">No cards due!</h2>
+        <h2 className="text-xl font-bold mb-2 text-foreground">
+          No cards due!
+        </h2>
         <p className="text-muted-foreground mb-6 text-sm">
           You have no cards to review right now.
         </p>
-        <Button variant="default" size={"lg"} className="w-full" onClick={() => router.back()}>
+        <Button
+          variant="default"
+          size={"lg"}
+          className="w-full"
+          onClick={() => router.back()}
+        >
           Return to Dashboard
         </Button>
       </div>
@@ -313,7 +320,9 @@ export function StudyInteractive({
           {/* Column 2 (Right): Study Control Panel */}
           <Card className="col-span-2 p-6 space-y-6 border border-border/40 bg-card rounded-2xl">
             <div>
-              <h3 className="text-base font-bold text-foreground mb-4">Study Progress</h3>
+              <h3 className="text-base font-bold text-foreground mb-4">
+                Study Progress
+              </h3>
 
               {/* Progress & Ratio */}
               <div className="flex items-center justify-between text-sm font-bold text-foreground mb-2">
@@ -341,7 +350,9 @@ export function StudyInteractive({
                   <span className="font-bold">{formattedTime}</span>
                 </div>
               ) : (
-                <span className="text-xs text-muted-foreground">Click card or Answer</span>
+                <span className="text-xs text-muted-foreground">
+                  Click card or Answer
+                </span>
               )}
             </div>
 

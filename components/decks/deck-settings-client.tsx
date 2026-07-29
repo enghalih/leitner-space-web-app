@@ -1,13 +1,11 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import {
   ArrowLeftRight,
-  Palette,
   Edit3,
   Trash2,
-  Volume2,
-  ChevronRight,
 } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import {
@@ -16,7 +14,6 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { ResponsiveModal } from "@/components/shared/responsive-modal";
 import { TopHeader } from "@/components/shared/top-header";
 import { BottomNav } from "@/components/shared/bottom-nav";
 import { updateDeck } from "@/app/actions/decks";
@@ -30,32 +27,18 @@ interface DeckSettingsClientProps {
   deck: Deck;
 }
 
-// const PRESET_COLORS = [
-//   "#5570F1",
-//   "#22C55E",
-//   "#EF4444",
-//   "#EAB308",
-//   "#8B5CF6",
-//   "#EC4899",
-//   "#F97316",
-//   "#14B8A6",
-//   "#06B6D4",
-//   "#64748B",
-// ];
-
 export function DeckSettingsClient({ deck }: DeckSettingsClientProps) {
+  const router = useRouter();
   const [direction, setDirection] = useState(deck.cards_direction || "f2b");
-  // const [color, setColor] = useState(deck.color || "#5570F1");
-
   const [isRenameOpen, setIsRenameOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
-  // const [isColorModalOpen, setIsColorModalOpen] = useState(false);
 
   const handleUpdateDirection = async (newDir: "f2b" | "b2f" | "acak") => {
     setDirection(newDir);
     const formData = new FormData();
     formData.append("cards_direction", newDir);
     await updateDeck(deck.id, formData);
+    router.refresh();
   };
 
   // const handleUpdateColor = async (newColor: string) => {
@@ -67,7 +50,7 @@ export function DeckSettingsClient({ deck }: DeckSettingsClientProps) {
   // };
 
   return (
-    <div className="min-h-screen bg-background px-4 py-6 pb-28 max-w-md md:max-w-3xl lg:max-w-5xl md:ml-64 mx-auto flex flex-col justify-between">
+    <div className="min-h-screen bg-background px-4 py-6 pb-28 md:ml-64 max-w-4xl flex flex-col justify-between">
       <div>
         <TopHeader title="Box Settings" backHref="/dashboard" />
 

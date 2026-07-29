@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, ReactNode } from "react";
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -16,6 +17,8 @@ export function CreateDeckModal({ children }: CreateDeckModalProps) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
+  const router = useRouter();
+
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setLoading(true);
@@ -28,6 +31,9 @@ export function CreateDeckModal({ children }: CreateDeckModalProps) {
       setError(result.error);
     } else {
       setOpen(false);
+      if (result.deckId) {
+        router.push(`/dashboard/deck/${result.deckId}`);
+      }
     }
   };
 

@@ -19,6 +19,7 @@ export async function createCard(deckId: string, frontContent: string, backConte
       front_content: frontContent,
       back_content: backContent,
       box_level: 1, // Default starting box
+      next_review_date: new Date().toISOString(),
     })
     .select()
     .single();
@@ -28,7 +29,10 @@ export async function createCard(deckId: string, frontContent: string, backConte
     return { error: error.message };
   }
 
+  revalidatePath("/dashboard");
+  revalidatePath("/dashboard/study");
   revalidatePath(`/dashboard/deck/${deckId}`);
+  revalidatePath(`/dashboard/deck/${deckId}/study`);
   return { data };
 }
 
@@ -56,7 +60,10 @@ export async function updateCard(cardId: string, deckId: string, frontContent: s
     return { error: error.message };
   }
 
+  revalidatePath("/dashboard");
+  revalidatePath("/dashboard/study");
   revalidatePath(`/dashboard/deck/${deckId}`);
+  revalidatePath(`/dashboard/deck/${deckId}/study`);
   return { data };
 }
 
@@ -82,6 +89,9 @@ export async function deleteCards(cardIds: string[], deckId: string) {
     return { error: error.message };
   }
 
+  revalidatePath("/dashboard");
+  revalidatePath("/dashboard/study");
   revalidatePath(`/dashboard/deck/${deckId}`);
+  revalidatePath(`/dashboard/deck/${deckId}/study`);
   return { success: true };
 }

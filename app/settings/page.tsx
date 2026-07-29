@@ -9,26 +9,35 @@ import {
   Trash2,
   CalendarDays,
   ChevronRight,
-  Volume2,
+  User,
+  LogOut,
 } from "lucide-react";
-import { BottomNav } from "@/components/shared/bottom-nav";
 import { createClient } from "@/lib/supabase/client";
 import { ResponsiveModal } from "@/components/shared/responsive-modal";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
 import { TopHeader } from "@/components/shared/top-header";
+import { LogoutButton } from "@/components/logout-button";
 
 export default function SettingsPage() {
   const { theme, setTheme, resolvedTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
-  const [intervals, setIntervals] = useState<number[]>([1, 2, 4, 8, 16, 32, 64]);
+  const [intervals, setIntervals] = useState<number[]>([
+    1, 2, 4, 8, 16, 32, 64,
+  ]);
   const [isIntervalModalOpen, setIsIntervalModalOpen] = useState(false);
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     setMounted(true);
     async function loadUserSettings() {
+      // Check local storage for theme first
+      const storedTheme = localStorage.getItem("theme");
+      if (storedTheme) {
+        setTheme(storedTheme);
+      }
+
       const supabase = createClient();
       const {
         data: { user },
@@ -41,7 +50,10 @@ export default function SettingsPage() {
           .single();
 
         if (data) {
-          if (data.theme) setTheme(data.theme);
+          if (data.theme && !storedTheme) {
+            setTheme(data.theme);
+            localStorage.setItem("theme", data.theme);
+          }
           if (data.leitner_intervals && Array.isArray(data.leitner_intervals)) {
             setIntervals(data.leitner_intervals as number[]);
           }
@@ -55,6 +67,11 @@ export default function SettingsPage() {
     const current = resolvedTheme || theme || "light";
     const nextTheme = current === "dark" ? "light" : "dark";
     setTheme(nextTheme);
+    try {
+      localStorage.setItem("theme", nextTheme);
+    } catch (err) {
+      console.error(err);
+    }
 
     try {
       const supabase = createClient();
@@ -62,10 +79,12 @@ export default function SettingsPage() {
         data: { user },
       } = await supabase.auth.getUser();
       if (user) {
-        await supabase.from("user_settings").upsert(
-          { user_id: user.id, theme: nextTheme },
-          { onConflict: "user_id" }
-        );
+        await supabase
+          .from("user_settings")
+          .upsert(
+            { user_id: user.id, theme: nextTheme },
+            { onConflict: "user_id" },
+          );
       }
     } catch (e) {
       console.error("Failed to save theme setting to Supabase", e);
@@ -99,10 +118,12 @@ export default function SettingsPage() {
         data: { user },
       } = await supabase.auth.getUser();
       if (user) {
-        await supabase.from("user_settings").upsert(
-          { user_id: user.id, leitner_intervals: intervals },
-          { onConflict: "user_id" }
-        );
+        await supabase
+          .from("user_settings")
+          .upsert(
+            { user_id: user.id, leitner_intervals: intervals },
+            { onConflict: "user_id" },
+          );
       }
       setIsIntervalModalOpen(false);
     } catch (e) {
@@ -115,11 +136,24 @@ export default function SettingsPage() {
   const isDark = mounted && (resolvedTheme === "dark" || theme === "dark");
 
   return (
-    <div className="min-h-screen bg-background px-4 py-6 pb-28 max-w-md md:max-w-3xl lg:max-w-5xl md:ml-64 mx-auto flex flex-col justify-between">
+    <div className="min-h-screen bg-background px-4 py-6 pb-28 md:ml-64 max-w-4xl flex flex-col justify-between">
       <div>
         <TopHeader title="Settings" backHref="/dashboard" />
 
         <main className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {/* Profile */}
+          <Link href="/settings/profile" className="block">
+            <Card className="flex items-center justify-between cursor-pointer hover:bg-muted/50 transition-colors">
+              <div className="flex items-center gap-3">
+                <User className="w-5 h-5 text-foreground" />
+                <span className="font-semibold text-base text-foreground">
+                  Profile
+                </span>
+              </div>
+              <ChevronRight className="w-5 h-5 text-foreground" />
+            </Card>
+          </Link>
+
           {/* Theme */}
           <Card
             onClick={toggleTheme}
@@ -131,33 +165,15 @@ export default function SettingsPage() {
               ) : (
                 <Sun className="w-5 h-5 text-amber-500" />
               )}
-              <span className="font-semibold text-base text-foreground">Theme</span>
+              <span className="font-semibold text-base text-foreground">
+                Theme
+              </span>
             </div>
             <div className="flex items-center gap-2 text-primary font-bold text-sm">
               <span>{isDark ? "Dark" : "Light"}</span>
               <ChevronRight className="w-5 h-5 text-foreground" />
             </div>
           </Card>
-
-          {/* Reminder */}
-          <Card className="flex items-center justify-between cursor-pointer hover:bg-muted/50 transition-colors">
-            <div className="flex items-center gap-3">
-              <Volume2 className="w-5 h-5 text-foreground" />
-              <span className="font-semibold text-base text-foreground">Reminder</span>
-            </div>
-            <ChevronRight className="w-5 h-5 text-foreground" />
-          </Card>
-
-          {/* Trash */}
-          <Link href="/settings/trash" className="block">
-            <Card className="flex items-center justify-between cursor-pointer hover:bg-muted/50 transition-colors">
-              <div className="flex items-center gap-3">
-                <Trash2 className="w-5 h-5 text-foreground" />
-                <span className="font-semibold text-base text-foreground">Trash</span>
-              </div>
-              <ChevronRight className="w-5 h-5 text-foreground" />
-            </Card>
-          </Link>
 
           {/* Additional Days per Box */}
           <Card
@@ -172,6 +188,29 @@ export default function SettingsPage() {
             </div>
             <ChevronRight className="w-5 h-5 text-foreground" />
           </Card>
+
+          {/* Trash */}
+          <Link href="/settings/trash" className="block">
+            <Card className="flex items-center justify-between cursor-pointer hover:bg-muted/50 transition-colors">
+              <div className="flex items-center gap-3">
+                <Trash2 className="w-5 h-5 text-foreground" />
+                <span className="font-semibold text-base text-foreground">
+                  Trash
+                </span>
+              </div>
+              <ChevronRight className="w-5 h-5 text-foreground" />
+            </Card>
+          </Link>
+
+          {/* Logout Button */}
+          <div className="block md:col-span-2">
+            <LogoutButton
+              variant="outline"
+              className="w-full h-12 rounded-xl font-bold text-base border-transparent bg-destructive/10 text-destructive hover:bg-destructive hover:text-destructive-foreground transition-colors justify-between px-4"
+            >
+              Logout
+            </LogoutButton>
+          </div>
         </main>
       </div>
 
@@ -183,7 +222,7 @@ export default function SettingsPage() {
         description="Set the number of days before a card in each box appears again."
       >
         <div className="space-y-4 mt-4">
-          <div className="max-h-60 overflow-y-auto space-y-4 px-1">
+          <div className="space-y-4 px-1">
             {intervals.map((days, index) => (
               <div key={index} className="flex items-center gap-4">
                 <span className="w-16 text-sm font-semibold text-muted-foreground">
@@ -228,7 +267,11 @@ export default function SettingsPage() {
             >
               Cancel
             </Button>
-            <Button className="flex-1" onClick={saveIntervals} disabled={saving}>
+            <Button
+              className="flex-1"
+              onClick={saveIntervals}
+              disabled={saving}
+            >
               {saving ? "Saving..." : "Save"}
             </Button>
           </div>

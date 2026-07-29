@@ -22,21 +22,29 @@ export function DeckCard({ id, name, studyCount }: DeckCardProps) {
 
   return (
     <Card className="flex items-center justify-between">
-      <Link href={`/dashboard/deck/${id}/study`} className="flex-1 min-w-0 pr-4">
-        <h3 className="font-bold text-base text-foreground truncate mb-1">
-          {name}
-        </h3>
-        <p className="text-sm">
-          {isCompleted ? (
+      {isCompleted ? (
+        <div className="flex-1 min-w-0 pr-4 cursor-default">
+          <h3 className="font-bold text-base text-foreground truncate mb-1">
+            {name}
+          </h3>
+          <p className="text-sm">
             <span className="text-muted-foreground font-normal">Completed</span>
-          ) : (
-            <>
-              <span className="font-bold text-foreground">{studyCount}</span>{" "}
-              <span className="text-muted-foreground font-normal">Cards</span>
-            </>
-          )}
-        </p>
-      </Link>
+          </p>
+        </div>
+      ) : (
+        <Link
+          href={`/dashboard/deck/${id}/study`}
+          className="flex-1 min-w-0 pr-4"
+        >
+          <h3 className="font-bold text-base text-foreground truncate mb-1">
+            {name}
+          </h3>
+          <p className="text-sm">
+            <span className="font-bold text-foreground">{studyCount}</span>{" "}
+            <span className="text-muted-foreground font-normal">Cards</span>
+          </p>
+        </Link>
+      )}
 
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
@@ -51,10 +59,10 @@ export function DeckCard({ id, name, studyCount }: DeckCardProps) {
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-44 rounded-lg">
           <DropdownMenuItem asChild>
-            <Link href={`/dashboard/deck/${id}/settings`}>Deck Settings</Link>
+            <Link href={`/dashboard/deck/${id}`}>Cards Settings</Link>
           </DropdownMenuItem>
           <DropdownMenuItem asChild>
-            <Link href={`/dashboard/deck/${id}`}>Cards Settings</Link>
+            <Link href={`/dashboard/deck/${id}/settings`}>Deck Settings</Link>
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
